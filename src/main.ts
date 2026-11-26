@@ -31,6 +31,8 @@ const createWindow = () => {
     width: 1400,
     height: 900,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#121212" : "#FFF",
+    // Only used on Windows and X11; Wayland compositors take the icon from the desktop entry instead.
+    icon: path.join(__dirname, "..", "..", "assets", "icons", "256x256.png"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       nodeIntegration: true,
