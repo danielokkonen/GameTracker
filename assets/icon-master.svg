@@ -22,7 +22,9 @@
   </g>
 
   <g fill="#4CD9F5">
-    <circle cx="572" cy="486" r="22" />
-    <circle cx="610" cy="538" r="22" />
+    <circle cx="591" cy="472" r="20" />
+    <circle cx="551" cy="512" r="20" />
+    <circle cx="631" cy="512" r="20" />
+    <circle cx="591" cy="552" r="20" />
   </g>
 </svg>
