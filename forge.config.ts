@@ -5,6 +5,7 @@ import type { ForgeConfig } from '@electron-forge/shared-types';
 import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
+import type { MakerDebConfig } from '@electron-forge/maker-deb';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
@@ -90,6 +91,34 @@ const isShippedNodeModulesPath = (file: string) => {
   );
 };
 
+const bundledAppDirs = ['/.vite', '/assets/icons'];
+
+const isBundledAppPath = (file: string) => bundledAppDirs.some((dir) => file === dir || file.startsWith(`${dir}/`));
+
+// Packager derives the binary name from `productName`; without this the .deb's /usr/bin entry and Squirrel's `exe`
+// would point at a name that no longer matches package.json `name`.
+const executableName = 'game-tracker';
+const iconBasePath = path.resolve('assets/icon');
+const iconIcoPath = path.resolve('assets/icon.ico');
+const desktopTemplatePath = path.resolve('assets/linux/desktop.ejs');
+const iconsDir = path.resolve('assets/icons');
+
+// Every `assets/icons/<resolution>.png` is installed as a hicolor icon named after the package, which is what the
+// desktop entry's `Icon=` resolves against on Linux.
+const debIconMap = Object.fromEntries(
+  fs.readdirSync(iconsDir)
+    .filter((file) => file.endsWith('.png'))
+    .map((file) => [path.basename(file, '.png'), path.join(iconsDir, file)]),
+);
+
+const debOptions: NonNullable<MakerDebConfig['options']> = {
+  genericName: 'Game Library',
+  categories: ['Game', 'Utility'],
+  desktopTemplate: desktopTemplatePath,
+  // electron-installer-debian accepts either a single image or a `<resolution> -> png` map; Forge's types only model the former.
+  icon: debIconMap as unknown as string,
+};
+
 const config: ForgeConfig = {
   packagerConfig: {
     // Native binaries must sit outside the asar: dlopen needs real file paths for the addon's $ORIGIN-based RUNPATH to
@@ -100,13 +129,16 @@ const config: ForgeConfig = {
     // Without this, the pruner keeps the whole production closure (react, @mui, ...) that Vite already bundles into `.vite`.
     prune: false,
     // `file` is empty for the project root, which must always be kept.
-    ignore: (file) => !!file && !(file.startsWith('/.vite') || isShippedNodeModulesPath(file)),
+    ignore: (file) => !!file && !(isBundledAppPath(file) || isShippedNodeModulesPath(file)),
+    executableName,
+    icon: iconBasePath,
+    appCopyright: 'Copyright © 2024 Daniel Okkonen',
   },
   rebuildConfig: {},
   makers: [
-    ...(process.platform === 'win32' ? [new MakerSquirrel({})] : []),
+    ...(process.platform === 'win32' ? [new MakerSquirrel({ setupIcon: iconIcoPath })] : []),
     ...(process.platform === 'darwin' ? [new MakerZIP({}, ['darwin'])] : []),
-    ...(process.platform === 'linux' ? [new MakerDeb({})] : []),
+    ...(process.platform === 'linux' ? [new MakerDeb({ options: debOptions })] : []),
   ],
   plugins: [
     new VitePlugin({

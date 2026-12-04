@@ -23,6 +23,11 @@ if (squirrelExitCode !== undefined) {
   process.exit(squirrelExitCode);
 }
 
+// Electron derives userData from productName ("Game Tracker"), which would move the folder of existing
+// installs (and the DB with it on Linux/macOS) on upgrade, so pin the pre-rename path for every platform.
+const USER_DATA_DIR_NAME = "game-tracker";
+app.setPath("userData", path.join(app.getPath("appData"), USER_DATA_DIR_NAME));
+
 const DARK_WINDOW_BACKGROUND = "#121212";
 const LIGHT_WINDOW_BACKGROUND = "#FFFFFF";
 
@@ -49,6 +54,8 @@ const createWindow = async () => {
     width: 1400,
     height: 900,
     backgroundColor: nativeTheme.shouldUseDarkColors ? DARK_WINDOW_BACKGROUND : LIGHT_WINDOW_BACKGROUND,
+    // Only used on Windows and X11; Wayland compositors take the icon from the desktop entry instead.
+    icon: path.join(__dirname, "..", "..", "assets", "icons", "256x256.png"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
     },
