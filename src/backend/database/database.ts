@@ -1,5 +1,5 @@
 import { app } from "electron";
-import { existsSync, mkdirSync, renameSync } from 'node:fs';
+import { mkdir } from 'node:fs';
 import path from 'path';
 
 const { DatabaseSync } = require("node:sqlite");
@@ -10,10 +10,6 @@ const MIGRATION_VERSION = 2;
 // Frozen threshold for the legacy start/end-date status backfill, so it never re-runs for databases that already recorded it.
 const STATUS_BACKFILL_VERSION = 1;
 
-const DB_FILE_NAME = "GameTracker.db";
-const DB_FOLDER_NAME = "game-tracker";
-const LEGACY_WINDOWS_DB_FOLDER_NAME = "GameTracker";
-
 export class Database {
   public instance: any;
 
@@ -21,38 +17,24 @@ export class Database {
     if (app.isPackaged) {
       const isWindows = process.platform === "win32";
       if (isWindows) {
-        return path.join(app.getPath("appData").replace("Roaming", "Local"), DB_FOLDER_NAME);
+        return path.join(app.getPath("appData").replace("Roaming", "Local"), "GameTracker");
       }
       return app.getPath("userData");
     }
     return process.cwd();
   }
 
-  // Renaming the whole folder keeps the WAL sidecars and the models directory intact. The checks are skipped
-  // once relocated, and a fresh install's database is never overwritten by leftover legacy data.
-  private static relocateLegacyWindowsDbFolder = () => {
-    if (!app.isPackaged || process.platform !== "win32") {
-      return;
-    }
-
-    const localAppData = app.getPath("appData").replace("Roaming", "Local");
-    const dbFolder = Database.getDbFolder();
-    const legacyDbFile = path.join(localAppData, LEGACY_WINDOWS_DB_FOLDER_NAME, DB_FILE_NAME);
-
-    if (existsSync(legacyDbFile) && !existsSync(dbFolder)) {
-      renameSync(path.dirname(legacyDbFile), dbFolder);
-    }
-  };
-
   constructor() {
-    Database.relocateLegacyWindowsDbFolder();
-
     const dbFolder = Database.getDbFolder();
 
     if (app.isPackaged) {
-      mkdirSync(dbFolder, { recursive: true });
+      mkdir(dbFolder, (err) => {
+        if (err?.code !== "EEXIST") {
+          console.error(err);
+        }
+      });
 
-      this.instance = new DatabaseSync(path.join(dbFolder, DB_FILE_NAME));
+      this.instance = new DatabaseSync(path.join(dbFolder, "GameTracker.db"));
     }
     else {
       this.instance = new DatabaseSync('dev.db');
