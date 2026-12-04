@@ -54,7 +54,7 @@ The bar SHALL present its content as separately defined segments placed in a lef
 #### Scenario: Right-hand region is reserved for application state
 
 - **WHEN** the bar is rendered by this change
-- **THEN** the version appears in the left-hand region and the right-hand region is present but empty, holding no update indication
+- **THEN** the version appears in the right-hand region and the left-hand region is present but empty, holding no update indication
 
 ### Requirement: The version segment shows the running application version
 
@@ -63,7 +63,7 @@ The bar SHALL show the version of the running application, and that value SHALL 
 #### Scenario: Version is shown on startup
 
 - **WHEN** the application window is opened
-- **THEN** the bar shows the application version in its left-hand region
+- **THEN** the bar shows the application version in its right-hand region
 
 #### Scenario: Packaged build reports its own version
 

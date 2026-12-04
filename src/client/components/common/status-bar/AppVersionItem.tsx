@@ -19,7 +19,7 @@ const AppVersionItem = () => {
   }, []);
 
   return (
-    <StatusBarItem align={StatusBarAlignments.left}>
+    <StatusBarItem align={StatusBarAlignments.right}>
       {version ? <Typography variant="body2">{version}</Typography> : null}
     </StatusBarItem>
   );

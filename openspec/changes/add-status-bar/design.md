@@ -33,7 +33,7 @@ Constraints found while investigating:
 
 **Non-Goals:**
 
-- No update checking, no updater dependency, no release feed. The right-hand region stays empty.
+- No update checking, no updater dependency, no release feed. The left-hand region stays empty.
 - No runtime registration API for pushing arbitrary text into the bar. Only compile-time segments.
 - No second `ThemeProvider` and no new theme object; the bar reads the theme set once in `BaseLayout`.
 - No window `minWidth` change, no responsive segment-priority rules.
@@ -58,7 +58,7 @@ Constraints found while investigating:
 Rejected alternatives:
 
 - **`position: fixed` overlay bar** (MUI's "bottom app bar" pattern). No wrapper needed, but two problems specific to this app: the `Container`'s own scrollbar runs to the viewport bottom and gets painted over by the bar, which matters because `src/index.css` custom-styled that scrollbar; and the scroll container must reserve bottom padding equal to the bar height, duplicating the height in a second place — the exact coupling the shared constant exists to prevent.
-- **Bar inside the content column only** (sidebar keeps running to the window bottom). One wrapper instead of two, but it loses the left/right split that puts app-level facts (version) under the sidebar and stateful facts to the right, and version plus a future update indicator are window-level facts, not per-view ones.
+- **Bar inside the content column only** (sidebar keeps running to the window bottom). One wrapper instead of two, but it loses the full-width left/right split — the version sits in the right-hand region, and the region beneath the sidebar stays free for window-level facts — and version plus a future update indicator are window-level facts, not per-view ones.
 
 ### Build the shell from MUI primitives; MUI has no status bar
 

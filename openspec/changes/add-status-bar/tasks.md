@@ -15,7 +15,7 @@
 ## 3. Shell integration
 
 - [x] 3.1 In `src/client/layouts/BaseLayout.tsx`, wrap `Navigation` and `Container` in a row box (`display: flex`, `flex: 1`, `minHeight: 0`) inside a column box (`flexDirection: column`, `flex: 1`, `minWidth: 0`) so `#app` in `src/index.css` stays untouched
-- [x] 3.2 Render `StatusBar` as the last child of the column box, with `AppVersionItem` in the left region and the right region left empty
+- [x] 3.2 Render `StatusBar` as the last child of the column box, with `AppVersionItem` in the right region and the left region left empty
 - [x] 3.3 Give the `Snackbar` in `src/client/components/common/SnackbarProvider.tsx` a bottom clearance derived from `STATUS_BAR_HEIGHT`, keeping its existing bottom-left anchor
 
 ## 4. Verification in the running app

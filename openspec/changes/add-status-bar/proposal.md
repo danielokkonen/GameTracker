@@ -10,7 +10,7 @@ The app has no window-level chrome: there is nowhere to show facts that belong t
 - Add the first segment: the application version, read from the main process (`app.getVersion()`).
 - Add a one-shot IPC read for the application version, following the existing `invoke`/`handle` convention used for `theme.darkMode`.
 - Raise the snackbar so transient messages no longer sit on top of the status bar; the clearance is derived from the same shared height constant as the bar itself.
-- No updater or update check is introduced. The update indicator is deferred to its own future change; this change only reserves its place in the right-hand region.
+- No updater or update check is introduced. The update indicator is deferred to its own future change; this change only reserves space for it in the right-hand, application-state region.
 
 ## Capabilities
 
