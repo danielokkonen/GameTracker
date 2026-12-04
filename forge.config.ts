@@ -91,7 +91,7 @@ const isShippedNodeModulesPath = (file: string) => {
   );
 };
 
-const bundledAppDirs = ['/.vite', '/assets'];
+const bundledAppDirs = ['/.vite', '/assets/icons'];
 
 const isBundledAppPath = (file: string) => bundledAppDirs.some((dir) => file === dir || file.startsWith(`${dir}/`));
 

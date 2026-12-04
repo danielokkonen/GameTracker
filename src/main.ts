@@ -23,6 +23,11 @@ if (squirrelExitCode !== undefined) {
   process.exit(squirrelExitCode);
 }
 
+// Electron derives userData from productName ("Game Tracker"), which would move the folder of existing
+// installs (and the DB with it on Linux/macOS) on upgrade, so pin the pre-rename path for every platform.
+const USER_DATA_DIR_NAME = "game-tracker";
+app.setPath("userData", path.join(app.getPath("appData"), USER_DATA_DIR_NAME));
+
 const DARK_WINDOW_BACKGROUND = "#121212";
 const LIGHT_WINDOW_BACKGROUND = "#FFFFFF";
 

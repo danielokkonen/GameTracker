@@ -2,6 +2,7 @@
 // - assets/icons/<N>x<N>.png - hicolor icons installed by the .deb maker and used as the Linux window icon
 // - assets/icon.ico          - Windows app/setup icon (Squirrel)
 // - assets/icon.icns         - macOS app icon
+// - public/icon.png          - renderer favicon
 // To update the icons: edit assets/icon-master.svg, run `npm run icons`, then commit the
 // regenerated files. They stay committed so packaging and CI never need an image toolchain.
 
@@ -13,20 +14,22 @@ const masterSvg = path.resolve('assets/icon-master.svg');
 const pngDir = path.resolve('assets/icons');
 const icoPath = path.resolve('assets/icon.ico');
 const icnsPath = path.resolve('assets/icon.icns');
+const faviconPath = path.resolve('public/icon.png');
 
 const pngSizes = [16, 24, 32, 48, 64, 96, 128, 256, 512, 1024];
 const icoSizes = [16, 24, 32, 48, 64, 96, 128, 256];
 const icnsTypes = [
   ['icp4', 16],
+  ['ic11', 32],
   ['icp5', 32],
-  ['icp6', 32],
-  ['icp7', 64],
+  ['ic12', 64],
+  ['icp6', 64],
   ['ic07', 128],
+  ['ic13', 256],
   ['ic08', 256],
-  ['ic09', 256],
-  ['ic10', 512],
-  ['ic11', 512],
-  ['ic12', 1024],
+  ['ic14', 512],
+  ['ic09', 512],
+  ['ic10', 1024],
 ];
 
 const pngCache = new Map();
@@ -95,3 +98,4 @@ const buildIcns = async () => {
 await writeHicolorPngs();
 await fs.writeFile(icoPath, await buildIco());
 await fs.writeFile(icnsPath, await buildIcns());
+await fs.writeFile(faviconPath, await pngAt(256));
