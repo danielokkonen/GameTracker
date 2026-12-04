@@ -62,7 +62,7 @@ Rejected alternatives:
 
 ### Build the shell from MUI primitives; MUI has no status bar
 
-Verified against the installed packages: `@mui/material` v9 exposes no footer/status-bar component (`TableFooter` is the only "footer"), and `@mui/lab` exports only pickers, `LoadingButton`, `Tab*`, `Masonry`, `Timeline`, `TreeView` and `useAutocomplete`. So the shell is a custom component composed of `Paper` + `Stack` + `Typography`.
+Verified against the installed packages: `@mui/material` v9 exposes no footer/status-bar component (`TableFooter` is the only "footer"), and `@mui/lab` exports only pickers, `LoadingButton`, `Tab*`, `Masonry`, `Timeline`, `TreeView` and `useAutocomplete`. So the shell is a custom component composed of `Paper` + `Typography`, the `Paper` itself being the non-wrapping, vertically centered flex row.
 
 Surface treatment: `Paper` with `borderTop: 1px solid divider`, **no elevation and no distinct fill**. In v9 `paper` and `default` are the same color, so a shadow or fill would invent contrast the rest of the app does not have; a hairline mirrors the Drawer's `borderRight`.
 
@@ -72,7 +72,7 @@ Rejected alternatives: `Toolbar` (56px, 48px dense — far past "tiny"); `Bottom
 
 ```
 src/client/components/common/status-bar/
-  StatusBar.tsx       Paper shell · left and right regions · Stack noWrap
+  StatusBar.tsx       Paper shell as non-wrapping centered flex row · left and right regions
   StatusBarItem.tsx   align: "left" | "right" · renders null when it has no content
   AppVersionItem.tsx  owns its own read, renders null on failure
 ```

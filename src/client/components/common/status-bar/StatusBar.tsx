@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Paper, Stack } from "@mui/material";
+import { Box, Paper } from "@mui/material";
 import { STATUS_BAR_HEIGHT } from "../../../constants/status-bar";
 
 interface StatusBarProps {
@@ -11,19 +11,17 @@ const StatusBar = ({ children }: StatusBarProps) => {
     <Paper
       elevation={0}
       sx={{
+        display: "flex",
+        flexWrap: "nowrap",
+        alignItems: "center",
         flexShrink: 0,
         borderTop: (theme) => `1px solid ${theme.palette.divider}`,
         minHeight: (theme) => theme.spacing(STATUS_BAR_HEIGHT),
         px: (theme) => theme.spacing(1.5),
       }}
     >
-      <Stack
-        direction="row"
-        sx={{ alignItems: "center", flexWrap: "nowrap" }}
-      >
-        {children}
-        <Box sx={{ flexGrow: 1 }} />
-      </Stack>
+      {children}
+      <Box sx={{ flexGrow: 1 }} />
     </Paper>
   );
 };
