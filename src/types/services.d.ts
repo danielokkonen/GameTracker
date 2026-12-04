@@ -7,6 +7,10 @@ export interface ElectronApi {
   encryption: Encryption;
 }
 
+export interface AppService {
+  getVersion: () => Promise<string>;
+}
+
 export interface Encryption {
   isAvailable: () => Promise<boolean>;
 }

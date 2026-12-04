@@ -59,6 +59,7 @@ const createWindow = async () => {
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
     },
+    autoHideMenuBar: true,
   });
 
   // and load the index.html of the app.
@@ -124,6 +125,10 @@ app.on("activate", () => {
 
 ipcMain.handle("dark-mode", () => {
   return nativeTheme.shouldUseDarkColors;
+});
+
+ipcMain.handle("get-app-version", () => {
+  return app.getVersion();
 });
 
 ipcMain.handle("is-encryption-available", () => {

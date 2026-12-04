@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld("electronApi", {
   }
 });
 
+contextBridge.exposeInMainWorld("appService", {
+  getVersion: () => ipcRenderer.invoke("get-app-version"),
+});
+
 contextBridge.exposeInMainWorld("gameService", {
   list: () => ipcRenderer.send("list-games"),
   get: (id: number) => ipcRenderer.send("get-game", id),

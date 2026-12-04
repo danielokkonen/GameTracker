@@ -1,4 +1,5 @@
 export const Channels = {
+  APP_VERSION: "get-app-version",
   GAMES_LIST_SUCCESS: "list-games-success",
   GAMES_GET_SUCCESS: "get-game-success",
   GAMES_CREATE_SUCCESS: "create-game-success",

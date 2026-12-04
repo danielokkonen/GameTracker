@@ -1,6 +1,7 @@
 import React, { useReducer } from "react";
 import { Snackbar } from "@mui/material";
 import SnackbarContext from "../../../client/context/SnackbarContext";
+import { STATUS_BAR_HEIGHT } from "../../../client/constants/status-bar";
 
 interface ISnackbarState {
   open: boolean;
@@ -54,6 +55,7 @@ const SnackbarProvider = ({ children }: ISnackbarProviderProps) => {
         autoHideDuration={5000}
         onClose={onClose}
         message={state.message}
+        sx={{ marginBottom: (theme) => theme.spacing(STATUS_BAR_HEIGHT) }}
         slotProps={{ clickAwayListener: { onClickAway: () => null } }}
       />
       {children}
