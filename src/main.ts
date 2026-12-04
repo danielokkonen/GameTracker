@@ -126,6 +126,10 @@ ipcMain.handle("dark-mode", () => {
   return nativeTheme.shouldUseDarkColors;
 });
 
+ipcMain.handle("get-app-version", () => {
+  return app.getVersion();
+});
+
 ipcMain.handle("is-encryption-available", () => {
   const encryptionService = new EncryptionService();
   return encryptionService.isEncryptionAvailable;

@@ -1,7 +1,10 @@
 import { useContext, useEffect, useState } from "react";
 import Navigation from "../components/common/Navigation";
+import StatusBar from "../components/common/status-bar/StatusBar";
+import AppVersionItem from "../components/common/status-bar/AppVersionItem";
 import { Outlet } from "react-router-dom";
 import {
+  Box,
   Container as ContainerBase,
   CssBaseline,
   ThemeProvider,
@@ -65,10 +68,24 @@ const BaseLayout = () => {
     <ThemeProvider theme={shouldUseDarkMode ? darkTheme : lightTheme}>
       <CssBaseline enableColorScheme />
       <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <Navigation open={true} />
-        <Container maxWidth="xl">
-          <Outlet />
-        </Container>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minWidth: 0,
+          }}
+        >
+          <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
+            <Navigation open={true} />
+            <Container maxWidth="xl">
+              <Outlet />
+            </Container>
+          </Box>
+          <StatusBar>
+            <AppVersionItem />
+          </StatusBar>
+        </Box>
       </LocalizationProvider>
     </ThemeProvider>
   );
