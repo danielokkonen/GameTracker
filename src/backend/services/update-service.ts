@@ -59,12 +59,13 @@ export default class UpdateService {
   }
 
   // Runs once the window is ready: announces a completed update, then checks the feed silently.
+  // Development builds (no updater) neither announce nor touch the network.
   start = async (): Promise<void> => {
-    this.announceCompletedUpdate();
-
     if (!this.updater) {
       return;
     }
+
+    this.announceCompletedUpdate();
 
     try {
       await this.updater.checkForUpdates();
@@ -72,6 +73,8 @@ export default class UpdateService {
       // A failed startup check stays silent; the error handler has already reset the state.
     }
   };
+
+  getCurrentState = (): UpdateStateDto => this.state;
 
   check = async (): Promise<UpdateStateDto> => {
     if (!this.updater) {
