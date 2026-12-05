@@ -117,7 +117,11 @@ export default class UpdateService {
 
   private registerUpdaterEvents = (): void => {
     this.updater?.on("checking-for-update", () => {
-      this.setState({ status: "checking" });
+      // The completed-update announcement is sticky for the session, including through the
+      // startup check that follows it.
+      if (!this.isAnnouncingUpdate()) {
+        this.setState({ status: "checking" });
+      }
     });
 
     this.updater?.on("update-available", (info) => {
@@ -125,8 +129,7 @@ export default class UpdateService {
     });
 
     this.updater?.on("update-not-available", () => {
-      // The completed-update announcement is sticky for the session.
-      if (this.state.status !== "updated") {
+      if (!this.isAnnouncingUpdate()) {
         this.setState({ status: "idle" });
       }
     });
@@ -182,6 +185,8 @@ export default class UpdateService {
   };
 
   private getRecordFilePath = (): string => path.join(app.getPath("userData"), UPDATE_RECORD_FILE_NAME);
+
+  private isAnnouncingUpdate = (): boolean => this.state.status === "updated";
 
   private setState = (state: UpdateStateDto): void => {
     this.state = state;
