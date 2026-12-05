@@ -1,6 +1,6 @@
 // Generates all platform icons from the single source of truth, assets/icon-master.svg:
 // - assets/icons/<N>x<N>.png - hicolor icons installed by the .deb maker and used as the Linux window icon
-// - assets/icon.ico          - Windows app/setup icon (Squirrel)
+// - assets/icon.ico          - Windows app/setup icon (NSIS installer)
 // - assets/icon.icns         - macOS app icon
 // - public/icon.png          - renderer favicon
 // To update the icons: edit assets/icon-master.svg, run `npm run icons`, then commit the

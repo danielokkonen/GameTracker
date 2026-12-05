@@ -5,18 +5,8 @@ import { IgdbService } from "./backend/services/igdb-service";
 import SettingsService from "./backend/services/settings-service";
 import SteamService from "./backend/services/steam-service";
 import AiService from "./backend/services/ai-service";
-import SquirrelStartupService from "./backend/services/squirrel-startup-service";
 import UpdateService from "./backend/services/update-service";
 import { registerIpcHandlers } from "./backend/ipc";
-
-const squirrelStartupService = new SquirrelStartupService();
-
-// The installer drives the app through Squirrel events to create/remove shortcuts and waits for it to exit,
-// so this has to terminate the process before any window, database or IPC setup runs.
-const squirrelExitCode = squirrelStartupService.handleStartupEvent();
-if (squirrelExitCode !== undefined) {
-  process.exit(squirrelExitCode);
-}
 
 // Electron derives userData from productName ("Game Tracker"), which would move the folder of existing
 // installs (and the DB with it on Linux/macOS) on upgrade, so pin the pre-rename path for every platform.
