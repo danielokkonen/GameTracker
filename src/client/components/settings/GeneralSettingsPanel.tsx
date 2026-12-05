@@ -29,6 +29,13 @@ const GeneralSettingsPanel = () => {
 
   const updateInProgress = updateState?.status === "downloading" || updateState?.status === "installing";
 
+  // A re-check while an update is staged would replace the restart prompt and allow a redundant
+  // re-download; checking itself is in flight until its reply arrives.
+  const checkDisabled =
+    updateInProgress ||
+    updateState?.status === "checking" ||
+    updateState?.status === "ready";
+
   const checkForUpdates = () => {
     if (updateState?.status === "disabled") {
       snackbarDispatch({ type: "show_message", payload: "Updates are unavailable in development builds" });
@@ -61,7 +68,7 @@ const GeneralSettingsPanel = () => {
         <Divider />
         <Typography variant="h6">Updates</Typography>
         <Box>
-          <Button type="button" variant="outlined" onClick={checkForUpdates} disabled={updateInProgress}>
+          <Button type="button" variant="outlined" onClick={checkForUpdates} disabled={checkDisabled}>
             Check for updates
           </Button>
         </Box>
