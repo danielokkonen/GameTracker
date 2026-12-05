@@ -167,7 +167,9 @@ export default class UpdateService {
     });
 
     this.updater?.on("error", (error) => {
-      const isUserDriven = this.lastCheckWasManual || this.state.status === "downloading" || this.state.status === "installing";
+      const isUserDriven =
+        this.state.version !== undefined &&
+        (this.lastCheckWasManual || this.state.status === "downloading" || this.state.status === "installing");
       if (isUserDriven) {
         this.setState({ ...this.state, status: "error", error: error.message, errorAt: new Date().toISOString() });
       } else if (this.state.status === "checking") {
