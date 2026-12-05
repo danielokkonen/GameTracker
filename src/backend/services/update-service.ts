@@ -24,6 +24,10 @@ export default class UpdateService {
   private updater: AppUpdater | null = null;
   private state: UpdateStateDto = { status: "disabled" };
   private lastCheckWasManual = false;
+  // In-memory cache of successfully fetched release-notes bodies, keyed by version: reopening the
+  // dialog or re-checking the same version must not re-hit the (rate-limited) GitHub API. Failed
+  // fetches are never cached, so a retry after a rate-limit reset reaches the network again.
+  private releaseNotesCache = new Map<string, string>();
 
   constructor() {
     if (!app.isPackaged) {
@@ -55,9 +59,14 @@ export default class UpdateService {
 
   getCurrentState = (): UpdateStateDto => this.state;
 
-  // Release notes are not part of electron-updater's UpdateInfo, so the announcement fetches the
-  // published GitHub release body for the version on demand.
+  // Release notes are not part of electron-updater's UpdateInfo, so the update dialog fetches the
+  // published GitHub release body for the version on demand (cached per version on success).
   getReleaseNotes = async (version: string): Promise<string> => {
+    const cached = this.releaseNotesCache.get(version);
+    if (cached !== undefined) {
+      return cached;
+    }
+
     const url = `https://api.github.com/repos/${UPDATE_FEED_OWNER}/${UPDATE_FEED_REPO}/releases/tags/${encodeURIComponent(version)}`;
     let response: Response;
     try {
@@ -70,6 +79,9 @@ export default class UpdateService {
     }
 
     if (!response.ok) {
+      if (response.status === 403 || response.status === 429) {
+        throw new Error(this.buildRateLimitMessage(response));
+      }
       throw new Error(
         response.status === 404
           ? `No release found for version ${version}`
@@ -78,7 +90,9 @@ export default class UpdateService {
     }
 
     const release = (await response.json()) as { body?: string | null };
-    return release.body ?? "";
+    const notes = release.body ?? "";
+    this.releaseNotesCache.set(version, notes);
+    return notes;
   };
 
   check = async (): Promise<UpdateStateDto> => {
@@ -175,6 +189,23 @@ export default class UpdateService {
   };
 
   private buildReleaseNotesUrl = (version: string): string => `${UPDATE_RELEASE_TAG_URL}/${version}`;
+
+  // GitHub answers unauthenticated rate limiting with 403 or 429; when it sends a Retry-After
+  // header (seconds), mention the wait instead of a vague "a little while".
+  private buildRateLimitMessage = (response: Response): string => {
+    const retryAfterSeconds = Number(response.headers.get("retry-after"));
+    const base = "GitHub is rate-limiting requests from your network";
+    if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) {
+      return `${base} — please try again in a little while`;
+    }
+
+    const minutes = Math.ceil(retryAfterSeconds / 60);
+    if (minutes < 60) {
+      return `${base} — please try again in about ${minutes} minute${minutes === 1 ? "" : "s"}`;
+    }
+    const hours = Math.ceil(minutes / 60);
+    return `${base} — please try again in about ${hours} hour${hours === 1 ? "" : "s"}`;
+  };
 
   private setState = (state: UpdateStateDto): void => {
     this.state = state;
