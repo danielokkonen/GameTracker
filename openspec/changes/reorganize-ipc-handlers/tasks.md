@@ -17,7 +17,7 @@
 ## 3. Rewire main.ts
 
 - [x] 3.1 Remove all `ipcMain` registrations and the local `replyToSender` from `src/main.ts`; construct services as today, then call `registerIpcHandlers(...)` once after service creation
-- [x] 3.2 Verify every channel from the original `main.ts` still has exactly one registration: diff `grep -o 'ipcMain\.\(on\|handle\)("[^"]*"' src/main.ts` against the same grep across `src/backend/ipc/` — 27 handlers expected
+- [x] 3.2 Verify every channel from the original `main.ts` still has exactly one registration: diff `grep -o 'ipcMain\.\(on\|handle\)("[^"]*"' src/main.ts` against the same grep across `src/backend/ipc/` — 29 handlers expected (3 `handle` + 26 `on`; helper-registered channels appear as `registerSenderHandler("...")`)
 
 ## 4. Verification
 

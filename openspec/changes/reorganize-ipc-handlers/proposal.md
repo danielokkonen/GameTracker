@@ -41,7 +41,7 @@ changes; specs describe behavior, and no behavior is altered.
 ## Impact
 
 - **Code**: `src/main.ts` shrinks to lifecycle/startup/window code plus one registration
-  call; five new files under `src/backend/ipc/`.
+  call; seven new files under `src/backend/ipc/` (plus `src/backend/types/ipc.ts`).
 - **Unaffected**: `src/preload.ts`, `src/client/**`, IPC channel constants, DTOs,
   services. No database, migration, or packaging changes.
 - **Verification**: `npm run lint`, `npm run tsc`, and a manual smoke test in the running

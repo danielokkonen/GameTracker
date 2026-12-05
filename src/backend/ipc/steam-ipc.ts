@@ -1,7 +1,7 @@
 import { ipcMain } from "electron";
 import GameDto from "../dtos/game";
 import { IpcDependencies } from "../types/ipc";
-import { registerSenderHandler } from "./ipc-handler";
+import { registerSenderHandler, replyToSender } from "./ipc-handler";
 
 export const registerSteamIpcHandlers = ({ gameService, steamService }: IpcDependencies): void => {
   registerSenderHandler("get-steam-games", async (): Promise<GameDto[]> => {
@@ -11,7 +11,7 @@ export const registerSteamIpcHandlers = ({ gameService, steamService }: IpcDepen
   // Aggregate result with per-item errors; kept hand-written outside the helper.
   ipcMain.on("import-steam-games", async (event, games: GameDto[]) => {
     if (!Array.isArray(games)) {
-      event.reply("import-steam-games-success", { imported: 0, skipped: 0, errors: ["Invalid payload: games must be an array"] });
+      replyToSender(event, "import-steam-games-success", { imported: 0, skipped: 0, errors: ["Invalid payload: games must be an array"] });
       return;
     }
 
@@ -34,6 +34,6 @@ export const registerSteamIpcHandlers = ({ gameService, steamService }: IpcDepen
       await new Promise((resolve) => setImmediate(resolve));
     }
 
-    event.reply("import-steam-games-success", { imported, skipped, errors });
+    replyToSender(event, "import-steam-games-success", { imported, skipped, errors });
   });
 };

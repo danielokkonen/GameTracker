@@ -14,7 +14,7 @@ export const registerAiIpcHandlers = ({ aiService }: IpcDependencies): void => {
 
   ipcMain.on("ai-insight-dismiss", (event) => {
     aiService.dismissInsight();
-    event.reply("ai-insight-dismiss-success");
+    replyToSender(event, "ai-insight-dismiss-success");
   });
 
   registerSenderHandler("ai-model-list", () => aiService.listModels());
@@ -37,7 +37,7 @@ export const registerAiIpcHandlers = ({ aiService }: IpcDependencies): void => {
 
   ipcMain.on("ai-model-download-cancel", (event, modelId: string) => {
     aiService.cancelDownload(modelId);
-    event.reply("ai-model-download-cancel-success");
+    replyToSender(event, "ai-model-download-cancel-success");
   });
 
   registerSenderHandler("ai-model-select", (modelId: string) => aiService.selectModel(modelId));

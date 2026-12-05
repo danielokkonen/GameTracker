@@ -1,7 +1,7 @@
 import { ipcMain } from "electron";
 import GameDto from "../dtos/game";
 import { IpcDependencies } from "../types/ipc";
-import { registerSenderHandler } from "./ipc-handler";
+import { registerSenderHandler, replyToSender } from "./ipc-handler";
 
 const dialog = require("electron").dialog;
 
@@ -50,7 +50,7 @@ export const registerGameIpcHandlers = ({ gameService, igdbService }: IpcDepende
         }
         return gameService.import(path);
       })
-      .then(() => event.reply("import-games-success"));
+      .then(() => replyToSender(event, "import-games-success"));
   });
 
   registerSenderHandler("igdb-get-game", (title: string) => igdbService.getGameDetails(title));
