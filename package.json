@@ -2,7 +2,7 @@
   "name": "game-tracker",
   "productName": "Game Tracker",
   "desktopName": "game-tracker",
-  "version": "0.3.5",
+  "version": "0.3.2",
   "description": "Keep track of your backlog of games, with the ability to mark when games are started and completed.",
   "main": ".vite/build/main.js",
   "scripts": {
