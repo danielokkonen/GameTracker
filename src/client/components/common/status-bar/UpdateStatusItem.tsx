@@ -53,9 +53,15 @@ const UpdateStatusItem = () => {
   }
 
   // The green affordance is the only update indication the bar ever shows, and it stays up for
-  // the whole flow so the dialog can always be reopened — progress, failures and the restart
-  // action all live in dialogs.
-  const showsUpdateAffordance = state.status === "available" || state.status === "downloading" || state.status === "ready";
+  // every state in which the update is still pending — installing and error included, since
+  // neither means the update was applied. It disappears only when no update was found, or after
+  // a successful update: restarting into the new version resets the state.
+  const showsUpdateAffordance =
+    state.status === "available" ||
+    state.status === "downloading" ||
+    state.status === "ready" ||
+    state.status === "installing" ||
+    state.status === "error";
 
   return (
     <>

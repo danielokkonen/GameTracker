@@ -65,12 +65,17 @@ The application SHALL apply a downloaded, verified update when the user restarts
 
 ### Requirement: The update flow is driven from a dialog
 
-The application SHALL drive the user-facing update flow from a dialog opened from the interface's update affordance: the dialog SHALL show the version's release notes fetched from the project's GitHub releases, with actions to start the update and to dismiss it. Once the download starts, the dialog SHALL report progress from zero percent until completion, after which it SHALL offer applying the update on restart. Dismissing the dialog SHALL NOT cancel an in-progress download, and the update affordance SHALL remain available to reopen the dialog showing the current progress.
+The application SHALL drive the user-facing update flow from a dialog opened from the interface's update affordance: the dialog SHALL show the version's release notes fetched from the project's GitHub releases, with actions to start the update and to dismiss it. Once the download starts, the dialog SHALL report progress from zero percent until completion, after which it SHALL offer applying the update on restart. Dismissing the dialog SHALL NOT cancel an in-progress download, and the update affordance SHALL remain available to reopen the dialog showing the current progress. The affordance SHALL remain available in every state where the update has not yet been applied — including failed — and the dialog opened from a failed state SHALL show the failure's message with the start-update action acting as a retry.
 
 #### Scenario: Opening the dialog
 
-- **WHEN** the user activates the update affordance while an update is available, downloading, or staged
+- **WHEN** the user activates the update affordance while an update is available, downloading, staged, installing or failed
 - **THEN** a dialog opens showing that version's release notes, with an action to start the update and an action to dismiss the dialog
+
+#### Scenario: Retrying from a failed state
+
+- **WHEN** the user opens the dialog from a failed state and starts the update again
+- **THEN** the dialog shows the failure's message until the retry begins, then reports the download's progress from zero percent
 
 #### Scenario: Notes cannot be fetched
 

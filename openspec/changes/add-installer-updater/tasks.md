@@ -19,19 +19,20 @@
 
 ## 4. Update Backend
 
-- [x] 4.1 Add `src/backend/dtos/update.ts` with `UpdateStateDto` (`status`, `version?`, `progress?`, `error?`, `releaseNotesUrl?`) and the status union (`disabled | idle | checking | available | downloading | ready | installing | error | updated`)
+- [x] 4.1 Add `src/backend/dtos/update.ts` with `UpdateStateDto` (`status`, `version?`, `progress?`, `error?`, `releaseNotesUrl?`) and the status union (`disabled | idle | checking | available | downloading | ready | installing | error`; the originally added `updated` member was removed by the 2026-12-05 UX revision — see 5.6)
 - [x] 4.2 Implement `src/backend/services/update-service.ts`: explicit `NsisUpdater`/`DebUpdater` selection by platform, `setFeedURL` github provider (danielokkonen/GameTracker), `app.isPackaged` guard reporting `disabled`, event-to-state mapping with `update-state` broadcast, automatic check on window ready, `check`/`download`/`install` methods, `errorAt`-stamped error states, and `version`/`releaseNotesUrl` carried through `available`/`downloading`/`ready` so the update dialog stays coherent across progress events (the original last-run-version persistence and `updated` announcement were removed by the 2026-12-05 UX revision — see 5.6)
 - [x] 4.3 Add update channels to `src/client/constants/channels.ts` (`update-check`, `update-download`, `update-install`, `update-check-success`, `update-check-error`, `update-release-notes`, `update-state`) and register handlers in `src/main.ts`
 - [x] 4.4 Expose the `window.updateService` bridge in `src/preload.ts` and add its types to `src/types/services.d.ts`
 
 ## 5. Update UI
 
-- [x] 5.1 Create `UpdateStatusItem` in `src/client/components/common/status-bar/`: renders a single green "Update … available" affordance while the state is `available`/`downloading`/`ready` (click → update dialog) and nothing otherwise; mounts the error dialog (auto-opens once per `errorAt`) and the update dialog; subscribes via `useIpcRendererCallback` on `update-state`
-- [x] 5.2 Render `UpdateStatusItem` in the left-hand region of `StatusBar` in `BaseLayout` (before `AppVersionItem`)
+- [x] 5.1 Create `UpdateStatusItem` in `src/client/components/common/status-bar/`: renders a single green "Update … available" affordance (click → update dialog) and nothing otherwise; mounts the error dialog (auto-opens once per `errorAt`, force-closes the update dialog) and the update dialog; subscribes via `useIpcRendererCallback` on `update-state` (affordance state set extended by 5.7)
+- [x] 5.2 Render `UpdateStatusItem` in the right-hand region of `StatusBar` in `BaseLayout` (immediately left of `AppVersionItem`)
 - [x] 5.3 Add a non-form "Check for updates" button to `GeneralSettingsPanel`: disabled while a download/install is in progress; reports the outcome via `SnackbarContext` (up to date / update available / failed / unavailable in development builds)
-- [x] 5.4 Show update failures in full in `UpdateErrorDialog`, opened once per error occurrence (keyed by `errorAt` on `UpdateStateDto`) with close/retry actions; the segment keeps its inline truncated indicator and retry button
-- [x] 5.5 Show the update flow in `UpdateDialog`: one-shot `update-release-notes` invoke → `UpdateService.getReleaseNotes` fetches the GitHub release body (public API, no token, timeout constant); plain-text rendering with preserved whitespace, loading/error/empty states, and a "View on GitHub" escape hatch; Update/Dismiss actions, instant 0% → live download progress, and a restart affordance once ready
+- [x] 5.4 Show update failures in full in `UpdateErrorDialog`, opened once per error occurrence (keyed by `errorAt` on `UpdateStateDto`) with close/retry actions; the segment itself renders no failure content
+- [x] 5.5 Show the update flow in `UpdateDialog`: one-shot `update-release-notes` invoke → `UpdateService.getReleaseNotes` fetches the GitHub release body (public API, no token, timeout constant); markdown rendering via `react-markdown` (React elements, no `dangerouslySetInnerHTML`; links open in the system browser through `target="_blank"` + the window-open handler) with a small theme-consistent sx block, loading/error/empty states, and a "View on GitHub" escape hatch; Update/Dismiss actions, instant 0% → live download progress, and a restart affordance once ready
 - [x] 5.6 Remove the post-update announcement per the 2026-12-05 UX revision: `announceCompletedUpdate` and the update-record persistence, the `updated` state, `compareVersions`, and `UPDATE_RECORD_FILE_NAME` are gone; the bar keeps only the update affordance and the dialogs
+- [x] 5.7 Extend the affordance's persistence per user confirmation (2026-12-05): it stays rendered in `installing` and `error` too — every state where the update has not been applied — and disappears only when no update is pending or after a successful restart; from the `error` state reopening the update dialog shows the failure message with the Update action acting as retry (the error dialog's Retry remains)
 
 ## 6. Verification
 
