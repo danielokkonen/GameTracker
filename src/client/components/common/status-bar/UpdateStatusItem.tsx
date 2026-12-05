@@ -10,7 +10,13 @@ const startDownload = () => window.updateService.download();
 const UpdateStatusItem = () => {
   const [state, setState] = useState<UpdateStateDto | null>(null);
 
-  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, null, setState);
+  // The startup broadcast can precede this component's subscription, so fetch the current
+  // state once on mount in addition to listening for transitions.
+  const fetchState = () => {
+    window.updateService.getState().then(setState).catch(() => undefined);
+  };
+
+  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, fetchState, setState);
 
   if (!state || state.status === "disabled" || state.status === "idle" || state.status === "checking") {
     return null;

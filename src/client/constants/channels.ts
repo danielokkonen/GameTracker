@@ -64,5 +64,6 @@ export const Channels = {
   UPDATE_CHECK_ERROR: "update-check-error",
   UPDATE_DOWNLOAD: "update-download",
   UPDATE_INSTALL: "update-install",
+  UPDATE_GET_STATE: "update-get-state",
   UPDATE_STATE: "update-state",
 };

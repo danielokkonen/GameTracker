@@ -14,7 +14,12 @@ const GeneralSettingsPanel = () => {
   const snackbarDispatch = useContext(SnackbarContext);
 
   const [updateState, setUpdateState] = useState<UpdateStateDto | null>(null);
-  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, null, setUpdateState);
+  // This panel mounts on Settings navigation, long after the startup broadcast, so it fetches
+  // the current state once on mount in addition to listening for transitions.
+  const fetchUpdateState = () => {
+    window.updateService.getState().then(setUpdateState).catch(() => undefined);
+  };
+  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, fetchUpdateState, setUpdateState);
 
   useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_CHECK_SUCCESS, null, (state) => {
     snackbarDispatch({
