@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import Navigation from "../components/common/Navigation";
 import StatusBar from "../components/common/status-bar/StatusBar";
 import AppVersionItem from "../components/common/status-bar/AppVersionItem";
+import UpdateStatusItem from "../components/common/status-bar/UpdateStatusItem";
 import { Outlet } from "react-router-dom";
 import {
   Box,
@@ -83,6 +84,7 @@ const BaseLayout = () => {
             </Container>
           </Box>
           <StatusBar>
+            <UpdateStatusItem />
             <AppVersionItem />
           </StatusBar>
         </Box>

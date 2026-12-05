@@ -1,0 +1,67 @@
+import { useState, type ReactNode } from "react";
+import { Button, Link, Typography } from "@mui/material";
+import StatusBarItem, { StatusBarAlignments } from "./StatusBarItem";
+import useIpcRendererCallback from "../../../hooks/UseIpcRendererCallback";
+import { Channels } from "../../../constants/channels";
+import type { UpdateStateDto } from "../../../../backend/dtos/update";
+
+const startDownload = () => window.updateService.download();
+
+const UpdateStatusItem = () => {
+  const [state, setState] = useState<UpdateStateDto | null>(null);
+
+  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, null, setState);
+
+  if (!state || state.status === "disabled" || state.status === "idle" || state.status === "checking") {
+    return null;
+  }
+
+  let content: ReactNode;
+  switch (state.status) {
+    case "available":
+      content = (
+        <Button size="small" onClick={startDownload}>
+          Update {state.version} available
+        </Button>
+      );
+      break;
+    case "downloading":
+      content = <Typography variant="body2">Downloading update… {state.progress}%</Typography>;
+      break;
+    case "ready":
+      content = (
+        <Button size="small" onClick={() => window.updateService.install()}>
+          Restart to update
+        </Button>
+      );
+      break;
+    case "installing":
+      content = <Typography variant="body2">Updating…</Typography>;
+      break;
+    case "error":
+      content = (
+        <Button size="small" color="error" onClick={startDownload}>
+          Update failed — retry
+        </Button>
+      );
+      break;
+    case "updated":
+      content = (
+        <Typography variant="body2">
+          Updated to {state.version} —{" "}
+          <Link href={state.releaseNotesUrl} target="_blank" rel="noopener noreferrer">
+            release notes
+          </Link>
+        </Typography>
+      );
+      break;
+  }
+
+  return (
+    <StatusBarItem align={StatusBarAlignments.left}>
+      {content}
+    </StatusBarItem>
+  );
+};
+
+export default UpdateStatusItem;

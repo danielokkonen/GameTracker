@@ -1,11 +1,42 @@
-import { Box, Button, Checkbox, FormControlLabel, Stack, Typography } from "@mui/material";
+import { useContext, useState } from "react";
+import { Box, Button, Checkbox, Divider, FormControlLabel, Stack, Typography } from "@mui/material";
 import { useFormikContext } from "formik";
 import SettingsDto from "../../../backend/dtos/settings";
+import type { UpdateStateDto } from "../../../backend/dtos/update";
 import { SETTINGS_PANEL_SPACING } from "../../constants/settings-layout";
+import { Channels } from "../../constants/channels";
+import useIpcRendererCallback from "../../hooks/UseIpcRendererCallback";
+import SnackbarContext from "../../context/SnackbarContext";
 
 const GeneralSettingsPanel = () => {
   const formik = useFormikContext<SettingsDto>();
   const disabled = !formik.dirty || formik.isSubmitting;
+  const snackbarDispatch = useContext(SnackbarContext);
+
+  const [updateState, setUpdateState] = useState<UpdateStateDto | null>(null);
+  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, null, setUpdateState);
+
+  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_CHECK_SUCCESS, null, (state) => {
+    snackbarDispatch({
+      type: "show_message",
+      payload: state.status === "available" ? `Update ${state.version} available` : "You're up to date",
+    });
+  });
+
+  useIpcRendererCallback<{ error: string }>(Channels.UPDATE_CHECK_ERROR, null, () => {
+    snackbarDispatch({ type: "show_message", payload: "Update check failed" });
+  });
+
+  const updateInProgress = updateState?.status === "downloading" || updateState?.status === "installing";
+
+  const checkForUpdates = () => {
+    if (updateState?.status === "disabled") {
+      snackbarDispatch({ type: "show_message", payload: "Updates are unavailable in development builds" });
+      return;
+    }
+
+    window.updateService.check();
+  };
 
   return (
     <Box component="form" onSubmit={formik.handleSubmit}>
@@ -25,6 +56,13 @@ const GeneralSettingsPanel = () => {
         <Box>
           <Button type="submit" variant="contained" disabled={disabled}>
             Save
+          </Button>
+        </Box>
+        <Divider />
+        <Typography variant="h6">Updates</Typography>
+        <Box>
+          <Button type="button" variant="outlined" onClick={checkForUpdates} disabled={updateInProgress}>
+            Check for updates
           </Button>
         </Box>
       </Stack>
