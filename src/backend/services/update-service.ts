@@ -44,7 +44,6 @@ export default class UpdateService {
     this.registerUpdaterEvents();
   }
 
-  // Runs once the window is ready. Development builds (no updater) never touch the network.
   start = async (): Promise<void> => {
     if (!this.updater) {
       return;
@@ -158,8 +157,6 @@ export default class UpdateService {
       this.setState({ status: "idle" });
     });
 
-    // Version and notes URL ride along: each progress event replaces the whole state object, and
-    // the update dialog needs both for its title and escape hatch while the download runs.
     this.updater?.on("download-progress", (info) => {
       this.setState({
         status: "downloading",
@@ -182,7 +179,6 @@ export default class UpdateService {
       if (isUserDriven) {
         this.setState({ status: "error", error: error.message, errorAt: new Date().toISOString() });
       } else if (this.state.status === "checking") {
-        // A failed startup check must show no indication or error.
         this.setState({ status: "idle" });
       }
     });
@@ -190,8 +186,6 @@ export default class UpdateService {
 
   private buildReleaseNotesUrl = (version: string): string => `${UPDATE_RELEASE_TAG_URL}/${version}`;
 
-  // GitHub answers unauthenticated rate limiting with 403 or 429; when it sends a Retry-After
-  // header (seconds), mention the wait instead of a vague "a little while".
   private buildRateLimitMessage = (response: Response): string => {
     const retryAfterSeconds = Number(response.headers.get("retry-after"));
     const base = "GitHub is rate-limiting requests from your network";

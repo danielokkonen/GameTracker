@@ -1,9 +1,6 @@
-// Generates the update manifest (latest.yml / latest-linux.yml) that electron-updater's github
-// provider reads from GitHub Releases. Forge's makers emit no manifests, so this runs once per
-// platform against the built installer:
+// Forge's makers emit no update manifests, so this generates electron-updater's
+// latest.yml / latest-linux.yml from a built installer. Usage:
 //   node scripts/generate-update-manifests.mjs <win32|linux> <installerPath> [outputDir]
-// The manifest schema is the one electron-updater 6.x expects: version from package.json, the
-// asset file name as `url`, base64-encoded sha512, byte size, and a release date.
 
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';

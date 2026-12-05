@@ -23,16 +23,12 @@ const UpdateStatusItem = () => {
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
   const lastErrorAt = useRef<string | null>(null);
 
-  // The startup broadcast can precede this component's subscription, so fetch the current
-  // state once on mount in addition to listening for transitions.
   const fetchState = () => {
     window.updateService.getState().then(setState).catch(() => undefined);
   };
 
   useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, fetchState, setState);
 
-  // One dialog per error occurrence: errorAt identifies the occurrence, so rebroadcasts of the
-  // same failure do not reopen it while a new failure always does.
   useEffect(() => {
     if (state?.status === "error" && state.errorAt && state.errorAt !== lastErrorAt.current) {
       lastErrorAt.current = state.errorAt;
@@ -40,8 +36,6 @@ const UpdateStatusItem = () => {
     }
   }, [state]);
 
-  // A failed update presents itself through the error dialog; the update dialog must not linger
-  // underneath it.
   useEffect(() => {
     if (state?.status === "error") {
       setUpdateDialogOpen(false);
@@ -52,10 +46,6 @@ const UpdateStatusItem = () => {
     return null;
   }
 
-  // The green affordance is the only update indication the bar ever shows, and it stays up for
-  // every state in which the update is still pending — installing and error included, since
-  // neither means the update was applied. It disappears only when no update was found, or after
-  // a successful update: restarting into the new version resets the state.
   const showsUpdateAffordance =
     state.status === "available" ||
     state.status === "downloading" ||

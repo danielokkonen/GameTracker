@@ -5,9 +5,8 @@ import ReactMarkdown from "react-markdown";
 import Spinner from "../Spinner";
 import type { ReleaseNotesResultDto, UpdateStateDto } from "../../../../backend/dtos/update";
 
-// Release bodies are network content: render them through react-markdown (React elements, no
-// dangerouslySetInnerHTML) and route links through target="_blank" so the main process's
-// window-open handler forwards them to the system browser instead of navigating the app.
+// External links need target="_blank": the will-navigate guard blocks in-app navigation, so the
+// main process's window-open handler is the only path to the system browser.
 const MarkdownLink = ({ href, children }: ComponentProps<"a"> & { node?: unknown }) => (
   <a href={href} target="_blank" rel="noopener noreferrer">
     {children}
@@ -108,8 +107,6 @@ const UpdateDialog = ({ open, state, onClose }: UpdateDialogProps) => {
         setNotesLoading(false);
       })
       .catch(() => {
-        // The handler converts fetch failures into `error`; a rejection here means the IPC
-        // call itself failed.
         if (isActive) {
           setNotesError("Failed to load the release notes");
           setNotesLoading(false);
@@ -121,8 +118,6 @@ const UpdateDialog = ({ open, state, onClose }: UpdateDialogProps) => {
     };
   }, [open, version]);
 
-  // The transient "download starting" flag must not survive a close: a reopened dialog
-  // reflects the real state again.
   useEffect(() => {
     if (!open) {
       setDownloadStarted(false);

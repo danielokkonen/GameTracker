@@ -35,8 +35,7 @@ function findModuleRoot(entryPath: string): string {
   }
 }
 
-// Every runtime module the packaged app needs lives outside the Vite bundle and must be seeded here; the
-// transitive walk then picks up each root's dependency closure.
+// Every runtime module the packaged app needs lives outside the Vite bundle and must be seeded here.
 const runtimeModuleSpecs = ['node-llama-cpp', 'electron-updater'];
 
 function collectShippedModuleDirs(): string[] {
@@ -129,8 +128,6 @@ const debIconMap = Object.fromEntries(
     .map((file) => [path.basename(file, '.png'), path.join(iconsDir, file)]),
 );
 
-// Explicit artifact name keeps CI collection deterministic across electron-builder versions.
-// `installerIcon` is the 26.x name for what older electron-builder called `setupIcon`.
 const nsisOptions: NsisOptions = {
   artifactName: '${name}-Setup-${version}.${ext}',
   installerIcon: iconIcoPath,
@@ -167,8 +164,6 @@ const config: ForgeConfig = {
     executableName,
     icon: iconBasePath,
     appCopyright: 'Copyright © 2024 Daniel Okkonen',
-    // Runs once per packaged target after it is moved to its final directory, before the makers run —
-    // the deb and NSIS packages both pick the file up from their resources/ directory.
     afterComplete: [
       async ({ buildPath }) => {
         await fs.promises.writeFile(path.join(buildPath, 'resources', 'app-update.yml'), appUpdateYml);

@@ -7,8 +7,6 @@ export const registerUpdateIpcHandlers = ({ updateService }: IpcDependencies): v
   // One-shot state query for late-mounting consumers (the broadcasts only reach live subscribers).
   ipcMain.handle("update-get-state", () => updateService.getCurrentState());
 
-  // One-shot release-notes fetch for the update dialog; GitHub is public, so no token. Failures
-  // become the result's `error` field — see ReleaseNotesResultDto.
   ipcMain.handle("update-release-notes", async (_event, version: string): Promise<ReleaseNotesResultDto> => {
     try {
       return { notes: await updateService.getReleaseNotes(version) };
@@ -17,8 +15,6 @@ export const registerUpdateIpcHandlers = ({ updateService }: IpcDependencies): v
     }
   });
 
-  // Replies with the resulting state snapshot so the Settings UI can tell "up to date" from other outcomes;
-  // download and install progress reach the UI through the `update-state` broadcast instead.
   registerSenderHandler("update-check", () => updateService.check());
 
   ipcMain.on("update-download", () => {

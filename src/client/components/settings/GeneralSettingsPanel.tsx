@@ -15,8 +15,6 @@ const GeneralSettingsPanel = () => {
   const snackbarDispatch = useContext(SnackbarContext);
 
   const [updateState, setUpdateState] = useState<UpdateStateDto | null>(null);
-  // This panel mounts on Settings navigation, long after the startup broadcast, so it fetches
-  // the current state once on mount in addition to listening for transitions.
   const fetchUpdateState = () => {
     window.updateService.getState().then(setUpdateState).catch(() => undefined);
   };
@@ -39,8 +37,6 @@ const GeneralSettingsPanel = () => {
 
   const updateInProgress = updateState?.status === "downloading" || updateState?.status === "installing";
 
-  // A re-check while an update is staged would replace the restart prompt and allow a redundant
-  // re-download; checking itself is in flight until its reply arrives.
   const checkDisabled =
     updateInProgress ||
     updateState?.status === "checking" ||
