@@ -2,8 +2,8 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ForgeConfig } from '@electron-forge/shared-types';
-import MakerNsis from 'electron-forge-maker-nsis';
-import type { NsisOptions } from 'app-builder-lib';
+import MakerNsisBase from 'electron-forge-maker-nsis';
+import type { ForgeMakerOptions, NsisOptions, PackagerOptions, PublishOptions } from 'app-builder-lib';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import type { MakerDebConfig } from '@electron-forge/maker-deb';
@@ -123,6 +123,15 @@ const nsisOptions: NsisOptions = {
   installerIcon: iconIcoPath,
 };
 
+// electron-builder 26 treats a tagged CI build as an implicit publish trigger and uploads the
+// artifacts itself, which fails without GH_TOKEN. Our workflow publishes releases through the
+// softprops action instead, so the maker opts out with electron-builder's explicit `publish: "never"`.
+class MakerNsisNoImplicitPublish extends MakerNsisBase {
+  getBuildOptions(options: ForgeMakerOptions): PackagerOptions & PublishOptions {
+    return { ...super.getBuildOptions(options), publish: 'never' };
+  }
+}
+
 const debOptions: NonNullable<MakerDebConfig['options']> = {
   genericName: 'Game Library',
   categories: ['Game', 'Utility'],
@@ -148,7 +157,7 @@ const config: ForgeConfig = {
   },
   rebuildConfig: {},
   makers: [
-    ...(process.platform === 'win32' ? [new MakerNsis(nsisOptions)] : []),
+    ...(process.platform === 'win32' ? [new MakerNsisNoImplicitPublish(nsisOptions)] : []),
     ...(process.platform === 'darwin' ? [new MakerZIP({}, ['darwin'])] : []),
     ...(process.platform === 'linux' ? [new MakerDeb({ options: debOptions })] : []),
   ],
