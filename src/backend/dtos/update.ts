@@ -14,5 +14,8 @@ export interface UpdateStateDto {
   version?: string;
   progress?: number;
   error?: string;
+  // Identifies a single error occurrence so consumers can tell a new failure apart
+  // from a rebroadcast of the previous one.
+  errorAt?: string;
   releaseNotesUrl?: string;
 }

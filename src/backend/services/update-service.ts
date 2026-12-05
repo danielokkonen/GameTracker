@@ -99,7 +99,11 @@ export default class UpdateService {
     try {
       await this.updater.downloadUpdate();
     } catch (error: any) {
-      this.setState({ status: "error", error: error?.message ?? "Update download failed" });
+      this.setState({
+        status: "error",
+        error: error?.message ?? "Update download failed",
+        errorAt: new Date().toISOString(),
+      });
     }
   };
 
@@ -148,7 +152,7 @@ export default class UpdateService {
     this.updater?.on("error", (error) => {
       const isUserDriven = this.lastCheckWasManual || this.state.status === "downloading" || this.state.status === "installing";
       if (isUserDriven) {
-        this.setState({ status: "error", error: error.message });
+        this.setState({ status: "error", error: error.message, errorAt: new Date().toISOString() });
       } else if (this.state.status === "checking") {
         // A failed startup check must show no indication or error.
         this.setState({ status: "idle" });

@@ -36,6 +36,11 @@ The status bar SHALL show a self-contained update-status segment in its right-ha
 - **WHEN** the update flow reports a failure
 - **THEN** the segment shows the failure together with the error's message and activating it retries the update flow
 
+#### Scenario: Failure details in a dialog
+
+- **WHEN** the update flow enters a failed state
+- **THEN** a dialog opens once for that failure showing the error's message in full, and the dialog offers closing it or retrying from within the dialog
+
 ## MODIFIED Requirements
 
 ### Requirement: Indications are added to the bar independently

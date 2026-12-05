@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Link, Tooltip, Typography } from "@mui/material";
 import type { Theme } from "@mui/material/styles";
 import StatusBarItem, { StatusBarAlignments } from "./StatusBarItem";
+import UpdateErrorDialog from "./UpdateErrorDialog";
 import useIpcRendererCallback from "../../../hooks/UseIpcRendererCallback";
 import { Channels } from "../../../constants/channels";
 import { STATUS_BAR_HEIGHT, UPDATE_ERROR_MAX_WIDTH } from "../../../constants/status-bar";
@@ -18,6 +19,8 @@ const statusButtonSx = {
 
 const UpdateStatusItem = () => {
   const [state, setState] = useState<UpdateStateDto | null>(null);
+  const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const lastErrorAt = useRef<string | null>(null);
 
   // The startup broadcast can precede this component's subscription, so fetch the current
   // state once on mount in addition to listening for transitions.
@@ -26,6 +29,15 @@ const UpdateStatusItem = () => {
   };
 
   useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, fetchState, setState);
+
+  // One dialog per error occurrence: errorAt identifies the occurrence, so rebroadcasts of the
+  // same failure do not reopen it while a new failure always does.
+  useEffect(() => {
+    if (state?.status === "error" && state.errorAt && state.errorAt !== lastErrorAt.current) {
+      lastErrorAt.current = state.errorAt;
+      setErrorDialogOpen(true);
+    }
+  }, [state]);
 
   if (!state || state.status === "disabled" || state.status === "idle" || state.status === "checking") {
     return null;
@@ -92,9 +104,20 @@ const UpdateStatusItem = () => {
   }
 
   return (
-    <StatusBarItem align={StatusBarAlignments.right}>
-      <Box sx={{ mr: 1 }}>{content}</Box>
-    </StatusBarItem>
+    <>
+      <StatusBarItem align={StatusBarAlignments.right}>
+        <Box sx={{ mr: 1 }}>{content}</Box>
+      </StatusBarItem>
+      <UpdateErrorDialog
+        open={errorDialogOpen}
+        message={state.error ?? ""}
+        onClose={() => setErrorDialogOpen(false)}
+        onRetry={() => {
+          setErrorDialogOpen(false);
+          startDownload();
+        }}
+      />
+    </>
   );
 };
 
