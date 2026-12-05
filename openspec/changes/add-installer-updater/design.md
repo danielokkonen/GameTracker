@@ -16,7 +16,7 @@ See proposal.md — Why. Current state that shapes the approach:
 
 - Windows installs via NSIS (per-user, silent updatable) replacing Squirrel; Linux stays `.deb`.
 - Auto-update from the project's public GitHub Releases using electron-updater, unsigned, checksum-verified.
-- Update state surfaced in the status bar (left region) with a manual check in Settings, including a completed-update announcement with a release-notes link after restart.
+- Update state surfaced in the status bar (right region, immediately left of the version) with a manual check in Settings, including a completed-update announcement with a release-notes link after restart.
 - Keep the existing Forge dev workflow (`npm start`) and llama packaging logic untouched.
 
 **Non-Goals:**
@@ -64,7 +64,7 @@ Forge makers emit no `latest*.yml`, so a small script writes them from the built
 
 ### 6. UI wiring
 
-- `UpdateStatusItem` (new, left region) rendered in `BaseLayout` before `AppVersionItem`; subscribes via `useIpcRendererCallback` on `update-state`; renders nothing for `disabled`/`idle`/`checking`. Click behavior by state: `available` → download, `ready` → install, `error` → retry (re-download), `updated` → the completed-update announcement of decision 8 (a release-notes `Link`, no click action otherwise). Progress renders as inline percentage text — no inline `LinearProgress`, keeping the bar's fixed single-line height per the status-bar spec.
+- `UpdateStatusItem` (new, right region, immediately left of the version and styled with the theme's success color when an update is available) rendered in `BaseLayout` before `AppVersionItem`; subscribes via `useIpcRendererCallback` on `update-state`; renders nothing for `disabled`/`idle`/`checking`. Click behavior by state: `available` → download, `ready` → install, `error` → retry (re-download), `updated` → the completed-update announcement of decision 8 (a release-notes `Link`, no click action otherwise). Progress renders as inline percentage text — no inline `LinearProgress`, keeping the bar's fixed single-line height per the status-bar spec.
 - `GeneralSettingsPanel`: a plain (non-form) "Check for updates" button below the Appearance section, disabled while a download/install is in progress; outcome reported via `SnackbarContext` (up to date / update available / failed / unavailable in dev). It is an action, not a settings value — untouched by Formik/yup.
 
 ### 7. CI rework

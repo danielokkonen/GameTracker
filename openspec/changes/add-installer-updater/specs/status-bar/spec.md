@@ -4,12 +4,12 @@
 
 ### Requirement: The bar indicates update status
 
-The status bar SHALL show a self-contained update-status segment in its left-hand region, reflecting the application's reported update state. The segment SHALL be actionable at the points where the user drives the update flow, SHALL show a completed update as the new version together with a link to that version's release notes on GitHub, and SHALL render nothing when the update state calls for no indication.
+The status bar SHALL show a self-contained update-status segment in its right-hand region, immediately to the left of the application version, reflecting the application's reported update state. The segment SHALL be actionable at the points where the user drives the update flow, SHALL show a completed update as the new version together with a link to that version's release notes on GitHub, and SHALL render nothing when the update state calls for no indication.
 
 #### Scenario: Update available
 
 - **WHEN** the application reports an available update
-- **THEN** the segment shows that an update is available together with its version, and activating it begins the download
+- **THEN** the segment shows that an update is available together with its version, in the theme's success color, and activating it begins the download
 
 #### Scenario: Download in progress
 
@@ -52,7 +52,7 @@ The bar SHALL present its content as separately defined segments placed in a lef
 - **WHEN** a new segment is added to the right-hand region
 - **THEN** the existing segments and the bar itself are unchanged in appearance and behaviour
 
-#### Scenario: Right-hand region is reserved for application state
+#### Scenario: Update status appears beside the version
 
 - **WHEN** the bar is rendered
-- **THEN** the version appears in the right-hand region, and the left-hand region hosts self-contained indications such as the update status without displacing the version
+- **THEN** the version appears in the right-hand region, and the update status appears immediately to its left in the same region without displacing the version

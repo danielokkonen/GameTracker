@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Button, Link, Typography } from "@mui/material";
+import { Box, Button, Link, Typography } from "@mui/material";
 import StatusBarItem, { StatusBarAlignments } from "./StatusBarItem";
 import useIpcRendererCallback from "../../../hooks/UseIpcRendererCallback";
 import { Channels } from "../../../constants/channels";
@@ -26,7 +26,7 @@ const UpdateStatusItem = () => {
   switch (state.status) {
     case "available":
       content = (
-        <Button size="small" onClick={startDownload}>
+        <Button size="small" color="success" onClick={startDownload}>
           Update {state.version} available
         </Button>
       );
@@ -64,8 +64,8 @@ const UpdateStatusItem = () => {
   }
 
   return (
-    <StatusBarItem align={StatusBarAlignments.left}>
-      {content}
+    <StatusBarItem align={StatusBarAlignments.right}>
+      <Box sx={{ mr: 1 }}>{content}</Box>
     </StatusBarItem>
   );
 };
