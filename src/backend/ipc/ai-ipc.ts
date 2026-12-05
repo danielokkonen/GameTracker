@@ -44,19 +44,25 @@ export const registerAiIpcHandlers = ({ aiService }: IpcDependencies): void => {
 
   registerSenderHandler("ai-model-delete", (modelId: string) => aiService.deleteModel(modelId), (error, args) => ({ modelId: args[0], error: error.message }));
 
-  registerSenderHandler("ai-model-add", async (filePath?: string) => {
-    let chosen = filePath;
-    if (!chosen) {
-      const result = await dialog.showOpenDialog({
-        properties: ["openFile"],
-        filters: [{ name: "GGUF model", extensions: ["gguf"] }],
-      });
-      chosen = result.filePaths[0];
+  // Cancelled file dialog must not reply; kept hand-written.
+  ipcMain.on("ai-model-add", async (event, filePath?: string) => {
+    try {
+      let chosen = filePath;
       if (!chosen) {
-        return;
+        const result = await dialog.showOpenDialog({
+          properties: ["openFile"],
+          filters: [{ name: "GGUF model", extensions: ["gguf"] }],
+        });
+        chosen = result.filePaths[0];
+        if (!chosen) {
+          return;
+        }
       }
+      await aiService.addCustomModel(chosen);
+      replyToSender(event, "ai-model-add-success");
+    } catch (error: any) {
+      replyToSender(event, "ai-model-add-error", { error: error.message });
     }
-    await aiService.addCustomModel(chosen);
   });
 
   registerSenderHandler("ai-model-reveal", async (modelId: string) => {
