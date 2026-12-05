@@ -33,6 +33,6 @@
 ## 6. Verification
 
 - [x] 6.1 `npm run lint` and `npm run tsc` pass
-- [ ] 6.2 Development-mode check from `npm start`: status bar update segment silent, button reports updates unavailable, no update network activity
+- [x] 6.2 Development-mode check from `npm start`: status bar update segment silent, button reports updates unavailable, no update network activity
 - [ ] 6.3 Linux end-to-end rehearsal: publish a test tag, install the deb build, publish the next test tag, and verify the full flow (startup check → status bar → download progress → pkexec prompt → relaunch on the new version), including declining the prompt keeps the app running and the completed-update announcement appears after relaunch with a working release-notes link
 - [ ] 6.4 Windows end-to-end rehearsal: install the NSIS build from a test tag, publish the next test tag, and verify silent per-user update with no admin prompt, relaunch on the new version, and the completed-update announcement with a working release-notes link after relaunch
