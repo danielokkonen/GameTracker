@@ -4,7 +4,7 @@
 
 ### Requirement: The bar indicates update status
 
-The status bar SHALL show a self-contained update-status segment in its right-hand region, immediately to the left of the application version, reflecting the application's reported update state. The segment SHALL be actionable at the points where the user drives the update flow, SHALL show a completed update as the new version together with a link to that version's release notes on GitHub, and SHALL render nothing when the update state calls for no indication.
+The status bar SHALL show a self-contained update-status segment in its right-hand region, immediately to the left of the application version, reflecting the application's reported update state. The segment SHALL be actionable at the points where the user drives the update flow, SHALL show a completed update as the new version together with a trigger that opens that version's release notes in a dialog, SHALL show a failure's message in full in a dialog in addition to the segment's inline indicator, and SHALL render nothing when the update state calls for no indication.
 
 #### Scenario: Update available
 
@@ -29,7 +29,12 @@ The status bar SHALL show a self-contained update-status segment in its right-ha
 #### Scenario: Update completed
 
 - **WHEN** the application reports that it has just updated to a new version
-- **THEN** the segment shows the new version together with a link to its release notes on GitHub, and activating the link opens the release notes in the default browser
+- **THEN** the segment shows the new version together with a release-notes trigger, and activating it opens a dialog that shows that version's release notes fetched from GitHub, with a link to the release on GitHub inside the dialog
+
+#### Scenario: Release notes cannot be fetched
+
+- **WHEN** the release notes dialog is open and the notes cannot be fetched
+- **THEN** the dialog reports the failure and still offers the link to the release on GitHub
 
 #### Scenario: Update failed
 

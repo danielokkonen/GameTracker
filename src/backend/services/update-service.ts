@@ -7,6 +7,7 @@ import {
   UPDATE_FEED_OWNER,
   UPDATE_FEED_REPO,
   UPDATE_RECORD_FILE_NAME,
+  UPDATE_RELEASE_NOTES_TIMEOUT_MS,
   UPDATE_RELEASE_TAG_URL,
 } from "../constants/updater";
 
@@ -75,6 +76,32 @@ export default class UpdateService {
   };
 
   getCurrentState = (): UpdateStateDto => this.state;
+
+  // Release notes are not part of electron-updater's UpdateInfo, so the announcement fetches the
+  // published GitHub release body for the version on demand.
+  getReleaseNotes = async (version: string): Promise<string> => {
+    const url = `https://api.github.com/repos/${UPDATE_FEED_OWNER}/${UPDATE_FEED_REPO}/releases/tags/${encodeURIComponent(version)}`;
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { Accept: "application/vnd.github+json" },
+        signal: AbortSignal.timeout(UPDATE_RELEASE_NOTES_TIMEOUT_MS),
+      });
+    } catch {
+      throw new Error("Could not reach GitHub — check the connection and try again");
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 404
+          ? `No release found for version ${version}`
+          : `GitHub API request failed with status ${response.status}`
+      );
+    }
+
+    const release = (await response.json()) as { body?: string | null };
+    return release.body ?? "";
+  };
 
   check = async (): Promise<UpdateStateDto> => {
     if (!this.updater) {

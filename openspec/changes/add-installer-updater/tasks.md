@@ -26,13 +26,15 @@
 
 ## 5. Update UI
 
-- [x] 5.1 Create `UpdateStatusItem` in `src/client/components/common/status-bar/`: renders nothing for `disabled`/`idle`/`checking`; shows versioned update-available text (click → download), inline percentage progress, restart-to-update prompt (click → install), installing indicator, a retryable failure state, and the completed-update announcement (version + release-notes `Link` opened via the existing window-open handler); subscribes via `useIpcRendererCallback` on `update-state`
+- [x] 5.1 Create `UpdateStatusItem` in `src/client/components/common/status-bar/`: renders nothing for `disabled`/`idle`/`checking`; shows versioned update-available text (click → download), inline percentage progress, restart-to-update prompt (click → install), installing indicator, a retryable failure state, and the completed-update announcement (version + release-notes trigger); subscribes via `useIpcRendererCallback` on `update-state`
 - [x] 5.2 Render `UpdateStatusItem` in the left-hand region of `StatusBar` in `BaseLayout` (before `AppVersionItem`)
 - [x] 5.3 Add a non-form "Check for updates" button to `GeneralSettingsPanel`: disabled while a download/install is in progress; reports the outcome via `SnackbarContext` (up to date / update available / failed / unavailable in development builds)
+- [x] 5.4 Show update failures in full in `UpdateErrorDialog`, opened once per error occurrence (keyed by `errorAt` on `UpdateStateDto`) with close/retry actions; the segment keeps its inline truncated indicator and retry button
+- [x] 5.5 Show release notes in `ReleaseNotesDialog`: one-shot `update-release-notes` invoke → `UpdateService.getReleaseNotes` fetches the GitHub release body (public API, no token, timeout constant); plain-text rendering with preserved whitespace, loading/error states, and a "View on GitHub" escape hatch
 
 ## 6. Verification
 
 - [x] 6.1 `npm run lint` and `npm run tsc` pass
 - [x] 6.2 Development-mode check from `npm start`: status bar update segment silent, button reports updates unavailable, no update network activity
-- [ ] 6.3 Linux end-to-end rehearsal: publish a test tag, install the deb build, publish the next test tag, and verify the full flow (startup check → status bar → download progress → pkexec prompt → relaunch on the new version), including declining the prompt keeps the app running and the completed-update announcement appears after relaunch with a working release-notes link
-- [ ] 6.4 Windows end-to-end rehearsal: install the NSIS build from a test tag, publish the next test tag, and verify silent per-user update with no admin prompt, relaunch on the new version, and the completed-update announcement with a working release-notes link after relaunch
+- [ ] 6.3 Linux end-to-end rehearsal: publish a test tag, install the deb build, publish the next test tag, and verify the full flow (startup check → status bar → download progress → pkexec prompt → relaunch on the new version), including declining the prompt keeps the app running and the completed-update announcement appears after relaunch with a working release-notes dialog
+- [ ] 6.4 Windows end-to-end rehearsal: install the NSIS build from a test tag, publish the next test tag, and verify silent per-user update with no admin prompt, relaunch on the new version, and the completed-update announcement with a working release-notes dialog after relaunch

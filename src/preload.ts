@@ -74,4 +74,5 @@ contextBridge.exposeInMainWorld("updateService", {
   download: () => ipcRenderer.send("update-download"),
   install: () => ipcRenderer.send("update-install"),
   getState: () => ipcRenderer.invoke("update-get-state"),
+  getReleaseNotes: (version: string) => ipcRenderer.invoke("update-release-notes", version),
 });

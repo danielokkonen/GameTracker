@@ -3,6 +3,7 @@ import { Box, Button, Link, Tooltip, Typography } from "@mui/material";
 import type { Theme } from "@mui/material/styles";
 import StatusBarItem, { StatusBarAlignments } from "./StatusBarItem";
 import UpdateErrorDialog from "./UpdateErrorDialog";
+import ReleaseNotesDialog from "./ReleaseNotesDialog";
 import useIpcRendererCallback from "../../../hooks/UseIpcRendererCallback";
 import { Channels } from "../../../constants/channels";
 import { STATUS_BAR_HEIGHT, UPDATE_ERROR_MAX_WIDTH } from "../../../constants/status-bar";
@@ -20,6 +21,7 @@ const statusButtonSx = {
 const UpdateStatusItem = () => {
   const [state, setState] = useState<UpdateStateDto | null>(null);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [notesVersion, setNotesVersion] = useState<string | null>(null);
   const lastErrorAt = useRef<string | null>(null);
 
   // The startup broadcast can precede this component's subscription, so fetch the current
@@ -95,7 +97,7 @@ const UpdateStatusItem = () => {
       content = (
         <Typography variant="body2">
           Updated to {state.version} —{" "}
-          <Link href={state.releaseNotesUrl} target="_blank" rel="noopener noreferrer">
+          <Link component="button" onClick={() => setNotesVersion(state.version ?? null)}>
             release notes
           </Link>
         </Typography>
@@ -116,6 +118,11 @@ const UpdateStatusItem = () => {
           setErrorDialogOpen(false);
           startDownload();
         }}
+      />
+      <ReleaseNotesDialog
+        version={notesVersion}
+        releaseNotesUrl={state.releaseNotesUrl}
+        onClose={() => setNotesVersion(null)}
       />
     </>
   );

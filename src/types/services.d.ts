@@ -1,6 +1,6 @@
 import SettingsDto from "../backend/dtos/settings";
 import GameDto from "../backend/dtos/game";
-import type { UpdateStateDto } from "../backend/dtos/update";
+import type { UpdateStateDto, ReleaseNotesResultDto } from "../backend/dtos/update";
 
 export interface ElectronApi {
   ipcRenderer: IpcRenderer;
@@ -75,4 +75,5 @@ export interface UpdateService {
   download: () => void;
   install: () => void;
   getState: () => Promise<UpdateStateDto>;
+  getReleaseNotes: (version: string) => Promise<ReleaseNotesResultDto>;
 }
