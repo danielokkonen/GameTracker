@@ -10,6 +10,7 @@ import type { MakerDebConfig } from '@electron-forge/maker-deb';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
+import { UPDATE_FEED_OWNER, UPDATE_FEED_REPO } from './src/backend/constants/updater';
 
 const llamaPlatformPackage = `@node-llama-cpp/${process.platform}-${process.arch}`;
 
@@ -108,6 +109,18 @@ const iconIcoPath = path.resolve('assets/icon.ico');
 const desktopTemplatePath = path.resolve('assets/linux/desktop.ejs');
 const iconsDir = path.resolve('assets/icons');
 
+// electron-updater reads resources/app-update.yml unconditionally when it resolves the download cache
+// directory (getOrCreateDownloadHelper), even though the feed URL is configured programmatically — and
+// Forge's makers never generate it (that's an electron-builder step). Ship it from the same constants
+// the service uses so the packaged apps have one source of truth for the feed.
+const appUpdateYml = [
+  'provider: github',
+  `owner: ${UPDATE_FEED_OWNER}`,
+  `repo: ${UPDATE_FEED_REPO}`,
+  `updaterCacheDirName: ${executableName}-updater`,
+  '',
+].join('\n');
+
 // Every `assets/icons/<resolution>.png` is installed as a hicolor icon named after the package, which is what the
 // desktop entry's `Icon=` resolves against on Linux.
 const debIconMap = Object.fromEntries(
@@ -154,6 +167,13 @@ const config: ForgeConfig = {
     executableName,
     icon: iconBasePath,
     appCopyright: 'Copyright © 2024 Daniel Okkonen',
+    // Runs once per packaged target after it is moved to its final directory, before the makers run —
+    // the deb and NSIS packages both pick the file up from their resources/ directory.
+    afterComplete: [
+      async ({ buildPath }) => {
+        await fs.promises.writeFile(path.join(buildPath, 'resources', 'app-update.yml'), appUpdateYml);
+      },
+    ],
   },
   rebuildConfig: {},
   makers: [
