@@ -9,7 +9,7 @@ Users must currently check for new versions manually and re-download installers 
 - Replace `MakerSquirrel` with the official electron-userland `electron-forge-maker-nsis` (NSIS installer) for Windows; Linux stays on `.deb`. macOS and code signing are out of scope.
 - Add `electron-updater` as a runtime dependency, fed by the project's public GitHub Releases. Builds stay unsigned; downloaded updates are verified against the release manifest checksum instead of a signature.
 - New `UpdateService` in the main process plus the full IPC chain. Packaged builds check for updates on startup; downloads begin only on user action.
-- New status-bar segment (left-hand region) showing update state: available → downloading with progress → restart-to-update → installing, with a retryable failure state. After restart into the new version, it announces the completed update with a link to the version's GitHub release notes.
+- New status-bar segment (right-hand region, beside the version) showing a single update-available affordance while an update flow is active; activating it opens an update dialog with the version's GitHub release notes, download progress and a restart action, alongside a retryable failure dialog. No post-restart announcement.
 - "Check for updates" button in the General settings tab, reporting its result via the existing snackbar mechanism.
 - CI generates `latest.yml` (Windows) and `latest-linux.yml` (Linux) update manifests and attaches them with the installers to the single GitHub Release per tag.
 - Extend the packager's module whitelist so `electron-updater`'s dependency closure ships inside the app (the current whitelist only ships the node-llama-cpp closure).
@@ -19,7 +19,7 @@ Users must currently check for new versions manually and re-download installers 
 
 ### New Capabilities
 
-- `app-updater`: how the app discovers, downloads, verifies and applies updates, announces completed ones, what state it reports to the UI, and how it behaves in development builds.
+- `app-updater`: how the app discovers, downloads, verifies and applies updates, drives the update flow through a dialog, what state it reports to the UI, and how it behaves in development builds.
 - `release-distribution`: the installers and update-manifest artifacts published with each release, per supported platform.
 
 ### Modified Capabilities

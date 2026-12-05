@@ -6,8 +6,7 @@ export type UpdateStatus =
   | "downloading"
   | "ready"
   | "installing"
-  | "error"
-  | "updated";
+  | "error";
 
 export interface UpdateStateDto {
   status: UpdateStatus;

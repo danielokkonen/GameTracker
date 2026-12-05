@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Box, Button, Link, Tooltip, Typography } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
+import { Box, Button } from "@mui/material";
 import type { Theme } from "@mui/material/styles";
 import StatusBarItem, { StatusBarAlignments } from "./StatusBarItem";
 import UpdateErrorDialog from "./UpdateErrorDialog";
-import ReleaseNotesDialog from "./ReleaseNotesDialog";
+import UpdateDialog from "./UpdateDialog";
 import useIpcRendererCallback from "../../../hooks/UseIpcRendererCallback";
 import { Channels } from "../../../constants/channels";
-import { STATUS_BAR_HEIGHT, UPDATE_ERROR_MAX_WIDTH } from "../../../constants/status-bar";
-import { collapseWhitespace } from "../../../utils/formatUtils";
+import { STATUS_BAR_HEIGHT } from "../../../constants/status-bar";
 import type { UpdateStateDto } from "../../../../backend/dtos/update";
 
 const startDownload = () => window.updateService.download();
@@ -21,7 +20,7 @@ const statusButtonSx = {
 const UpdateStatusItem = () => {
   const [state, setState] = useState<UpdateStateDto | null>(null);
   const [errorDialogOpen, setErrorDialogOpen] = useState(false);
-  const [notesVersion, setNotesVersion] = useState<string | null>(null);
+  const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
   const lastErrorAt = useRef<string | null>(null);
 
   // The startup broadcast can precede this component's subscription, so fetch the current
@@ -41,75 +40,34 @@ const UpdateStatusItem = () => {
     }
   }, [state]);
 
-  if (!state || state.status === "disabled" || state.status === "idle" || state.status === "checking") {
+  // A failed update presents itself through the error dialog; the update dialog must not linger
+  // underneath it.
+  useEffect(() => {
+    if (state?.status === "error") {
+      setUpdateDialogOpen(false);
+    }
+  }, [state]);
+
+  if (!state) {
     return null;
   }
 
-  let content: ReactNode;
-  switch (state.status) {
-    case "available":
-      content = (
-        <Button size="small" color="success" sx={statusButtonSx} onClick={startDownload}>
-          Update {state.version} available
-        </Button>
-      );
-      break;
-    case "downloading":
-      content = <Typography variant="body2">Downloading update… {state.progress}%</Typography>;
-      break;
-    case "ready":
-      content = (
-        <Button size="small" sx={statusButtonSx} onClick={() => window.updateService.install()}>
-          Restart to update
-        </Button>
-      );
-      break;
-    case "installing":
-      content = <Typography variant="body2">Updating…</Typography>;
-      break;
-    case "error": {
-      const message = state.error ? collapseWhitespace(state.error) : "";
-      content = (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          {message ? (
-            <Tooltip title={message}>
-              <Typography
-                variant="body2"
-                sx={{
-                  maxWidth: (theme) => theme.spacing(UPDATE_ERROR_MAX_WIDTH),
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {message}
-              </Typography>
-            </Tooltip>
-          ) : null}
-          <Button size="small" color="error" sx={statusButtonSx} onClick={startDownload}>
-            Update failed — retry
-          </Button>
-        </Box>
-      );
-      break;
-    }
-    case "updated":
-      content = (
-        <Typography variant="body2">
-          Updated to {state.version} —{" "}
-          <Link component="button" onClick={() => setNotesVersion(state.version ?? null)}>
-            release notes
-          </Link>
-        </Typography>
-      );
-      break;
-  }
+  // The green affordance is the only update indication the bar ever shows, and it stays up for
+  // the whole flow so the dialog can always be reopened — progress, failures and the restart
+  // action all live in dialogs.
+  const showsUpdateAffordance = state.status === "available" || state.status === "downloading" || state.status === "ready";
 
   return (
     <>
-      <StatusBarItem align={StatusBarAlignments.right}>
-        <Box sx={{ mr: 1 }}>{content}</Box>
-      </StatusBarItem>
+      {showsUpdateAffordance && (
+        <StatusBarItem align={StatusBarAlignments.right}>
+          <Box sx={{ mr: 1 }}>
+            <Button size="small" color="success" sx={statusButtonSx} onClick={() => setUpdateDialogOpen(true)}>
+              Update {state.version} available
+            </Button>
+          </Box>
+        </StatusBarItem>
+      )}
       <UpdateErrorDialog
         open={errorDialogOpen}
         message={state.error ?? ""}
@@ -119,11 +77,7 @@ const UpdateStatusItem = () => {
           startDownload();
         }}
       />
-      <ReleaseNotesDialog
-        version={notesVersion}
-        releaseNotesUrl={state.releaseNotesUrl}
-        onClose={() => setNotesVersion(null)}
-      />
+      <UpdateDialog open={updateDialogOpen} state={state} onClose={() => setUpdateDialogOpen(false)} />
     </>
   );
 };

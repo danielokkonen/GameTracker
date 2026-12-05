@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines how the application keeps itself current: discovering updates from the project's public release feed, downloading and verifying them on user action, applying them on restart, reporting update state to the interface, and standing down in development builds.
+Defines how the application keeps itself current: discovering updates from the project's public release feed, driving the update flow (release notes, download progress, restart) through a dialog, applying updates on restart, reporting update state to the interface, and standing down in development builds.
 
 ## ADDED Requirements
 
@@ -63,29 +63,34 @@ The application SHALL apply a downloaded, verified update when the user restarts
 - **WHEN** a Linux user dismisses the privilege-elevation prompt during update installation
 - **THEN** the app keeps running the current version and the staged update remains available to retry
 
-### Requirement: Completed updates are announced after restart
+### Requirement: The update flow is driven from a dialog
 
-When an installed build starts into a version newer than the version it last ran as an installed build, the application SHALL announce the completed update once, reporting the new version and a link to that version's release notes on GitHub. The announcement SHALL NOT be shown again for that version on later startups.
+The application SHALL drive the user-facing update flow from a dialog opened from the interface's update affordance: the dialog SHALL show the version's release notes fetched from the project's GitHub releases, with actions to start the update and to dismiss it. Once the download starts, the dialog SHALL report progress from zero percent until completion, after which it SHALL offer applying the update on restart. Dismissing the dialog SHALL NOT cancel an in-progress download, and the update affordance SHALL remain available to reopen the dialog showing the current progress.
 
-#### Scenario: Update completed
+#### Scenario: Opening the dialog
 
-- **WHEN** an installed app restarts into a newer version after an update was applied
-- **THEN** the interface is shown a one-time announcement carrying the new version and a link to the release notes for that version
+- **WHEN** the user activates the update affordance while an update is available, downloading, or staged
+- **THEN** a dialog opens showing that version's release notes, with an action to start the update and an action to dismiss the dialog
 
-#### Scenario: Announcement does not repeat
+#### Scenario: Notes cannot be fetched
 
-- **WHEN** the app is started again into the same version
-- **THEN** no update announcement is shown
+- **WHEN** the dialog is open and the release notes cannot be fetched
+- **THEN** the dialog reports the failure and still offers a link to the release on GitHub
 
-#### Scenario: Release notes open in the browser
+#### Scenario: Starting the update shows progress
 
-- **WHEN** the user activates the release notes link
-- **THEN** the default browser opens the GitHub release page for that version
+- **WHEN** the user starts the update from the dialog
+- **THEN** the dialog reports the download's progress as a percentage — starting at zero percent before the first progress report arrives — until the download completes
 
-#### Scenario: Unchanged or older version
+#### Scenario: Completion offers restart
 
-- **WHEN** the app starts into the same version as its last installed run, or an older one
-- **THEN** no announcement is shown
+- **WHEN** the download completes while the dialog is open
+- **THEN** the dialog offers applying the update on restart instead of the start-update action
+
+#### Scenario: Dismissing mid-download
+
+- **WHEN** the user dismisses the dialog while the download is in progress
+- **THEN** the download continues and the update affordance remains, so the dialog can be reopened showing the current progress
 
 ### Requirement: Update state is reported to the interface
 

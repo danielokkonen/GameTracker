@@ -1,12 +1,9 @@
-import fs from "node:fs";
-import path from "node:path";
 import { app, BrowserWindow } from "electron";
 import { AppUpdater, DebUpdater, NsisUpdater } from "electron-updater";
 import type { UpdateStateDto } from "../dtos/update";
 import {
   UPDATE_FEED_OWNER,
   UPDATE_FEED_REPO,
-  UPDATE_RECORD_FILE_NAME,
   UPDATE_RELEASE_NOTES_TIMEOUT_MS,
   UPDATE_RELEASE_TAG_URL,
 } from "../constants/updater";
@@ -21,22 +18,6 @@ const createUpdater = (): AppUpdater | null => {
     return new DebUpdater(null);
   }
   return null;
-};
-
-const compareVersions = (a: string, b: string): number => {
-  const aSegments = a.split(".");
-  const bSegments = b.split(".");
-  const length = Math.max(aSegments.length, bSegments.length);
-
-  for (let i = 0; i < length; i++) {
-    const aSegment = parseInt(aSegments[i] ?? "0", 10) || 0;
-    const bSegment = parseInt(bSegments[i] ?? "0", 10) || 0;
-    if (aSegment !== bSegment) {
-      return aSegment - bSegment;
-    }
-  }
-
-  return 0;
 };
 
 export default class UpdateService {
@@ -59,14 +40,11 @@ export default class UpdateService {
     this.registerUpdaterEvents();
   }
 
-  // Runs once the window is ready: announces a completed update, then checks the feed silently.
-  // Development builds (no updater) neither announce nor touch the network.
+  // Runs once the window is ready. Development builds (no updater) never touch the network.
   start = async (): Promise<void> => {
     if (!this.updater) {
       return;
     }
-
-    this.announceCompletedUpdate();
 
     try {
       await this.updater.checkForUpdates();
@@ -151,29 +129,38 @@ export default class UpdateService {
 
   private registerUpdaterEvents = (): void => {
     this.updater?.on("checking-for-update", () => {
-      // The completed-update announcement is sticky for the session, including through the
-      // startup check that follows it.
-      if (!this.isAnnouncingUpdate()) {
-        this.setState({ status: "checking" });
-      }
+      this.setState({ status: "checking" });
     });
 
     this.updater?.on("update-available", (info) => {
-      this.setState({ status: "available", version: info.version });
+      this.setState({
+        status: "available",
+        version: info.version,
+        releaseNotesUrl: this.buildReleaseNotesUrl(info.version),
+      });
     });
 
     this.updater?.on("update-not-available", () => {
-      if (!this.isAnnouncingUpdate()) {
-        this.setState({ status: "idle" });
-      }
+      this.setState({ status: "idle" });
     });
 
+    // Version and notes URL ride along: each progress event replaces the whole state object, and
+    // the update dialog needs both for its title and escape hatch while the download runs.
     this.updater?.on("download-progress", (info) => {
-      this.setState({ status: "downloading", progress: Math.round(info.percent) });
+      this.setState({
+        status: "downloading",
+        progress: Math.round(info.percent),
+        version: this.state.version,
+        releaseNotesUrl: this.state.releaseNotesUrl,
+      });
     });
 
     this.updater?.on("update-downloaded", (info) => {
-      this.setState({ status: "ready", version: info.version });
+      this.setState({
+        status: "ready",
+        version: info.version,
+        releaseNotesUrl: this.buildReleaseNotesUrl(info.version),
+      });
     });
 
     this.updater?.on("error", (error) => {
@@ -187,40 +174,7 @@ export default class UpdateService {
     });
   };
 
-  private announceCompletedUpdate = (): void => {
-    const recordPath = this.getRecordFilePath();
-    const currentVersion = app.getVersion();
-
-    let lastInstalledVersion: string | null = null;
-    try {
-      const record = JSON.parse(fs.readFileSync(recordPath, "utf8"));
-      lastInstalledVersion = typeof record.lastInstalledVersion === "string" ? record.lastInstalledVersion : null;
-    } catch {
-      // First installed run or an unreadable record: nothing to announce.
-    }
-
-    if (lastInstalledVersion !== null && compareVersions(currentVersion, lastInstalledVersion) > 0) {
-      this.setState({
-        status: "updated",
-        version: currentVersion,
-        releaseNotesUrl: `${UPDATE_RELEASE_TAG_URL}/${currentVersion}`,
-      });
-    }
-
-    this.persistInstalledVersion(currentVersion);
-  };
-
-  private persistInstalledVersion = (version: string): void => {
-    try {
-      fs.writeFileSync(this.getRecordFilePath(), JSON.stringify({ lastInstalledVersion: version }));
-    } catch {
-      // Losing the record only means a missed announcement on the next startup.
-    }
-  };
-
-  private getRecordFilePath = (): string => path.join(app.getPath("userData"), UPDATE_RECORD_FILE_NAME);
-
-  private isAnnouncingUpdate = (): boolean => this.state.status === "updated";
+  private buildReleaseNotesUrl = (version: string): string => `${UPDATE_RELEASE_TAG_URL}/${version}`;
 
   private setState = (state: UpdateStateDto): void => {
     this.state = state;

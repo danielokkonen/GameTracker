@@ -4,42 +4,32 @@
 
 ### Requirement: The bar indicates update status
 
-The status bar SHALL show a self-contained update-status segment in its right-hand region, immediately to the left of the application version, reflecting the application's reported update state. The segment SHALL be actionable at the points where the user drives the update flow, SHALL show a completed update as the new version together with a trigger that opens that version's release notes in a dialog, SHALL show a failure's message in full in a dialog in addition to the segment's inline indicator, and SHALL render nothing when the update state calls for no indication.
+The status bar SHALL show a self-contained update-status segment in its right-hand region, immediately to the left of the application version. While an update flow is active — an update is available, downloading, or staged — the segment SHALL show a single update-available affordance that opens the update dialog; in every other state it SHALL render nothing. The bar SHALL NOT show download progress, failure details, or any post-restart indication; those belong to dialogs.
 
 #### Scenario: Update available
 
 - **WHEN** the application reports an available update
-- **THEN** the segment shows that an update is available together with its version, in the theme's success color, and activating it begins the download
+- **THEN** the segment shows an update-available affordance in the theme's success color together with the version, and activating it opens the update dialog
 
-#### Scenario: Download in progress
+#### Scenario: Update download in progress
 
 - **WHEN** an update download is in progress
-- **THEN** the segment shows the download's progress as a percentage, and the bar keeps its single-line height
+- **THEN** the segment keeps showing the update-available affordance so the dialog can be reopened, and the bar shows no progress
 
 #### Scenario: Update ready
 
 - **WHEN** a verified update has been downloaded
-- **THEN** the segment prompts to restart to update, and activating it applies the update and restarts the application
+- **THEN** the segment keeps showing the update-available affordance, and activating it opens the update dialog offering the restart action
 
 #### Scenario: Installing
 
-- **WHEN** the user activates restart-to-update
-- **THEN** the segment reports that the app is updating before the app quits to install
-
-#### Scenario: Update completed
-
-- **WHEN** the application reports that it has just updated to a new version
-- **THEN** the segment shows the new version together with a release-notes trigger, and activating it opens a dialog that shows that version's release notes fetched from GitHub, with a link to the release on GitHub inside the dialog
-
-#### Scenario: Release notes cannot be fetched
-
-- **WHEN** the release notes dialog is open and the notes cannot be fetched
-- **THEN** the dialog reports the failure and still offers the link to the release on GitHub
+- **WHEN** the user restarts to update
+- **THEN** the segment shows no update indication while the app quits to install
 
 #### Scenario: Update failed
 
 - **WHEN** the update flow reports a failure
-- **THEN** the segment shows the failure together with the error's message and activating it retries the update flow
+- **THEN** the segment shows no update indication, and the failure is presented through the failure dialog
 
 #### Scenario: Failure details in a dialog
 
