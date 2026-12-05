@@ -124,7 +124,7 @@ export default class UpdateService {
       return;
     }
 
-    this.setState({ status: "installing" });
+    this.setState({ ...this.state, status: "installing" });
     this.updater.quitAndInstall();
   };
 
