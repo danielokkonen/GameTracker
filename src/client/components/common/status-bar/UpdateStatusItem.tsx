@@ -1,11 +1,19 @@
 import { useState, type ReactNode } from "react";
 import { Box, Button, Link, Typography } from "@mui/material";
+import type { Theme } from "@mui/material/styles";
 import StatusBarItem, { StatusBarAlignments } from "./StatusBarItem";
 import useIpcRendererCallback from "../../../hooks/UseIpcRendererCallback";
 import { Channels } from "../../../constants/channels";
+import { STATUS_BAR_HEIGHT } from "../../../constants/status-bar";
 import type { UpdateStateDto } from "../../../../backend/dtos/update";
 
 const startDownload = () => window.updateService.download();
+
+// The bar's minHeight is border-box and includes its 1px top border, so buttons are clamped
+// to that content height — anything taller stretches the status bar past its canonical height.
+const statusButtonSx = {
+  height: (theme: Theme) => `calc(${theme.spacing(STATUS_BAR_HEIGHT)} - 1px)`,
+};
 
 const UpdateStatusItem = () => {
   const [state, setState] = useState<UpdateStateDto | null>(null);
@@ -26,7 +34,7 @@ const UpdateStatusItem = () => {
   switch (state.status) {
     case "available":
       content = (
-        <Button size="small" color="success" onClick={startDownload}>
+        <Button size="small" color="success" sx={statusButtonSx} onClick={startDownload}>
           Update {state.version} available
         </Button>
       );
@@ -36,7 +44,7 @@ const UpdateStatusItem = () => {
       break;
     case "ready":
       content = (
-        <Button size="small" onClick={() => window.updateService.install()}>
+        <Button size="small" sx={statusButtonSx} onClick={() => window.updateService.install()}>
           Restart to update
         </Button>
       );
@@ -46,7 +54,7 @@ const UpdateStatusItem = () => {
       break;
     case "error":
       content = (
-        <Button size="small" color="error" onClick={startDownload}>
+        <Button size="small" color="error" sx={statusButtonSx} onClick={startDownload}>
           Update failed — retry
         </Button>
       );
