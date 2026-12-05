@@ -9,6 +9,9 @@ on:
     tags:
       - '*'
 
+permissions:
+  contents: write
+
 jobs:
   build:
 
@@ -40,17 +43,26 @@ jobs:
         run: |
           npx electron-forge make --platform ${{ matrix.platform }} --arch ${{ matrix.arch }}
 
+      - name: Collect installer and generate update manifest
+        run: |
+          mkdir packages
+          if [ "${{ matrix.platform }}" = "win32" ]; then
+            installer=$(find ./out -name '*-Setup-*.exe' | head -n 1)
+          else
+            installer=$(find ./out -name '*.deb' | head -n 1)
+          fi
+          if [ -z "$installer" ]; then
+            echo "No installer artifact found under ./out" >&2
+            exit 1
+          fi
+          node scripts/generate-update-manifests.mjs "${{ matrix.platform }}" "$installer" ./packages
+          cp "$installer" ./packages/
+
       - name: Remove node_modules
         run: rm -rf node_modules
 
       - name: Print directory tree
         run: find . -print | sed -e 's;[^/]*/;|____;g;s;____|; |;g'
-
-      - name: Extract package files
-        run: |
-          mkdir packages
-          find ./out -name '*.exe' -exec cp {} ./packages/ \;
-          find ./out -name '*.deb' -exec cp {} ./packages/ \;
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -77,5 +89,7 @@ jobs:
         with:
           tag_name: ${{  github.ref_name }}
           files: |
-            ./game-tracker-win32-x64/*Setup.exe
+            ./game-tracker-win32-x64/*-Setup-*.exe
+            ./game-tracker-win32-x64/latest.yml
             ./game-tracker-linux-x64/*.deb
+            ./game-tracker-linux-x64/latest-linux.yml

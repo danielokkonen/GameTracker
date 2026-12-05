@@ -2,13 +2,15 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ForgeConfig } from '@electron-forge/shared-types';
-import { MakerSquirrel } from '@electron-forge/maker-squirrel';
+import MakerNsisBase from 'electron-forge-maker-nsis';
+import type { ForgeMakerOptions, NsisOptions, PackagerOptions, PublishOptions } from 'app-builder-lib';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import type { MakerDebConfig } from '@electron-forge/maker-deb';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
+import { UPDATE_FEED_OWNER, UPDATE_FEED_REPO } from './src/backend/constants/updater';
 
 const llamaPlatformPackage = `@node-llama-cpp/${process.platform}-${process.arch}`;
 
@@ -33,11 +35,13 @@ function findModuleRoot(entryPath: string): string {
   }
 }
 
-function collectLlamaModuleDirs(): string[] {
+const runtimeModuleSpecs = ['node-llama-cpp', 'electron-updater'];
+
+function collectShippedModuleDirs(): string[] {
   const projectRoot = process.cwd();
   const seenRoots = new Set<string>();
   const moduleDirs: string[] = [];
-  const queue: Array<{ spec: string; fromDir: string }> = [{ spec: 'node-llama-cpp', fromDir: projectRoot }];
+  const queue: Array<{ spec: string; fromDir: string }> = runtimeModuleSpecs.map((spec) => ({ spec, fromDir: projectRoot }));
 
   for (let i = 0; i < queue.length; i++) {
     const { spec, fromDir } = queue[i];
@@ -63,7 +67,7 @@ function collectLlamaModuleDirs(): string[] {
   return moduleDirs;
 }
 
-const shippedModuleDirs = new Set(collectLlamaModuleDirs());
+const shippedModuleDirs = new Set(collectShippedModuleDirs());
 const traversalDirs = new Set(['node_modules']);
 for (const dir of [...shippedModuleDirs]) {
   const parts = dir.split(path.sep);
@@ -95,13 +99,21 @@ const bundledAppDirs = ['/.vite', '/assets/icons'];
 
 const isBundledAppPath = (file: string) => bundledAppDirs.some((dir) => file === dir || file.startsWith(`${dir}/`));
 
-// Packager derives the binary name from `productName`; without this the .deb's /usr/bin entry and Squirrel's `exe`
-// would point at a name that no longer matches package.json `name`.
+// Packager derives the binary name from `productName`; without this the .deb's /usr/bin entry and the Windows
+// installer's executable would point at a name that no longer matches package.json `name`.
 const executableName = 'game-tracker';
 const iconBasePath = path.resolve('assets/icon');
 const iconIcoPath = path.resolve('assets/icon.ico');
 const desktopTemplatePath = path.resolve('assets/linux/desktop.ejs');
 const iconsDir = path.resolve('assets/icons');
+
+const appUpdateYml = [
+  'provider: github',
+  `owner: ${UPDATE_FEED_OWNER}`,
+  `repo: ${UPDATE_FEED_REPO}`,
+  `updaterCacheDirName: ${executableName}-updater`,
+  '',
+].join('\n');
 
 // Every `assets/icons/<resolution>.png` is installed as a hicolor icon named after the package, which is what the
 // desktop entry's `Icon=` resolves against on Linux.
@@ -110,6 +122,17 @@ const debIconMap = Object.fromEntries(
     .filter((file) => file.endsWith('.png'))
     .map((file) => [path.basename(file, '.png'), path.join(iconsDir, file)]),
 );
+
+const nsisOptions: NsisOptions = {
+  artifactName: '${name}-Setup-${version}.${ext}',
+  installerIcon: iconIcoPath,
+};
+
+class MakerNsisNoImplicitPublish extends MakerNsisBase {
+  getBuildOptions(options: ForgeMakerOptions): PackagerOptions & PublishOptions {
+    return { ...super.getBuildOptions(options), publish: 'never' };
+  }
+}
 
 const debOptions: NonNullable<MakerDebConfig['options']> = {
   genericName: 'Game Library',
@@ -133,10 +156,15 @@ const config: ForgeConfig = {
     executableName,
     icon: iconBasePath,
     appCopyright: 'Copyright © 2024 Daniel Okkonen',
+    afterComplete: [
+      async ({ buildPath }) => {
+        await fs.promises.writeFile(path.join(buildPath, 'resources', 'app-update.yml'), appUpdateYml);
+      },
+    ],
   },
   rebuildConfig: {},
   makers: [
-    ...(process.platform === 'win32' ? [new MakerSquirrel({ setupIcon: iconIcoPath })] : []),
+    ...(process.platform === 'win32' ? [new MakerNsisNoImplicitPublish(nsisOptions)] : []),
     ...(process.platform === 'darwin' ? [new MakerZIP({}, ['darwin'])] : []),
     ...(process.platform === 'linux' ? [new MakerDeb({ options: debOptions })] : []),
   ],

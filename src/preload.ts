@@ -68,3 +68,11 @@ contextBridge.exposeInMainWorld("aiService", {
   addCustomModel: (filePath?: string) => ipcRenderer.send("ai-model-add", filePath),
   revealModelFile: (modelId: string) => ipcRenderer.send("ai-model-reveal", modelId),
 });
+
+contextBridge.exposeInMainWorld("updateService", {
+  check: () => ipcRenderer.send("update-check"),
+  download: () => ipcRenderer.send("update-download"),
+  install: () => ipcRenderer.send("update-install"),
+  getState: () => ipcRenderer.invoke("update-get-state"),
+  getReleaseNotes: (version: string) => ipcRenderer.invoke("update-release-notes", version),
+});
