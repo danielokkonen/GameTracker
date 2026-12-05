@@ -111,6 +111,7 @@ export default class UpdateService {
       await this.updater.downloadUpdate();
     } catch (error: any) {
       this.setState({
+        ...this.state,
         status: "error",
         error: error?.message ?? "Update download failed",
         errorAt: new Date().toISOString(),
@@ -168,7 +169,7 @@ export default class UpdateService {
     this.updater?.on("error", (error) => {
       const isUserDriven = this.lastCheckWasManual || this.state.status === "downloading" || this.state.status === "installing";
       if (isUserDriven) {
-        this.setState({ status: "error", error: error.message, errorAt: new Date().toISOString() });
+        this.setState({ ...this.state, status: "error", error: error.message, errorAt: new Date().toISOString() });
       } else if (this.state.status === "checking") {
         this.setState({ status: "idle" });
       }
