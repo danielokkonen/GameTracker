@@ -2,7 +2,8 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ForgeConfig } from '@electron-forge/shared-types';
-import { MakerSquirrel } from '@electron-forge/maker-squirrel';
+import MakerNsis from 'electron-forge-maker-nsis';
+import type { NsisOptions } from 'app-builder-lib';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import type { MakerDebConfig } from '@electron-forge/maker-deb';
@@ -33,11 +34,15 @@ function findModuleRoot(entryPath: string): string {
   }
 }
 
-function collectLlamaModuleDirs(): string[] {
+// Every runtime module the packaged app needs lives outside the Vite bundle and must be seeded here; the
+// transitive walk then picks up each root's dependency closure.
+const runtimeModuleSpecs = ['node-llama-cpp', 'electron-updater'];
+
+function collectShippedModuleDirs(): string[] {
   const projectRoot = process.cwd();
   const seenRoots = new Set<string>();
   const moduleDirs: string[] = [];
-  const queue: Array<{ spec: string; fromDir: string }> = [{ spec: 'node-llama-cpp', fromDir: projectRoot }];
+  const queue: Array<{ spec: string; fromDir: string }> = runtimeModuleSpecs.map((spec) => ({ spec, fromDir: projectRoot }));
 
   for (let i = 0; i < queue.length; i++) {
     const { spec, fromDir } = queue[i];
@@ -63,7 +68,7 @@ function collectLlamaModuleDirs(): string[] {
   return moduleDirs;
 }
 
-const shippedModuleDirs = new Set(collectLlamaModuleDirs());
+const shippedModuleDirs = new Set(collectShippedModuleDirs());
 const traversalDirs = new Set(['node_modules']);
 for (const dir of [...shippedModuleDirs]) {
   const parts = dir.split(path.sep);
@@ -95,8 +100,8 @@ const bundledAppDirs = ['/.vite', '/assets/icons'];
 
 const isBundledAppPath = (file: string) => bundledAppDirs.some((dir) => file === dir || file.startsWith(`${dir}/`));
 
-// Packager derives the binary name from `productName`; without this the .deb's /usr/bin entry and Squirrel's `exe`
-// would point at a name that no longer matches package.json `name`.
+// Packager derives the binary name from `productName`; without this the .deb's /usr/bin entry and the Windows
+// installer's executable would point at a name that no longer matches package.json `name`.
 const executableName = 'game-tracker';
 const iconBasePath = path.resolve('assets/icon');
 const iconIcoPath = path.resolve('assets/icon.ico');
@@ -110,6 +115,13 @@ const debIconMap = Object.fromEntries(
     .filter((file) => file.endsWith('.png'))
     .map((file) => [path.basename(file, '.png'), path.join(iconsDir, file)]),
 );
+
+// Explicit artifact name keeps CI collection deterministic across electron-builder versions.
+// `installerIcon` is the 26.x name for what older electron-builder called `setupIcon`.
+const nsisOptions: NsisOptions = {
+  artifactName: '${name}-Setup-${version}.${ext}',
+  installerIcon: iconIcoPath,
+};
 
 const debOptions: NonNullable<MakerDebConfig['options']> = {
   genericName: 'Game Library',
@@ -136,7 +148,7 @@ const config: ForgeConfig = {
   },
   rebuildConfig: {},
   makers: [
-    ...(process.platform === 'win32' ? [new MakerSquirrel({ setupIcon: iconIcoPath })] : []),
+    ...(process.platform === 'win32' ? [new MakerNsis(nsisOptions)] : []),
     ...(process.platform === 'darwin' ? [new MakerZIP({}, ['darwin'])] : []),
     ...(process.platform === 'linux' ? [new MakerDeb({ options: debOptions })] : []),
   ],
