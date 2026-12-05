@@ -4,6 +4,7 @@ import { useFormikContext } from "formik";
 import SettingsDto from "../../../backend/dtos/settings";
 import type { UpdateStateDto } from "../../../backend/dtos/update";
 import { SETTINGS_PANEL_SPACING } from "../../constants/settings-layout";
+import { collapseWhitespace } from "../../utils/formatUtils";
 import { Channels } from "../../constants/channels";
 import useIpcRendererCallback from "../../hooks/UseIpcRendererCallback";
 import SnackbarContext from "../../context/SnackbarContext";
@@ -28,8 +29,12 @@ const GeneralSettingsPanel = () => {
     });
   });
 
-  useIpcRendererCallback<{ error: string }>(Channels.UPDATE_CHECK_ERROR, null, () => {
-    snackbarDispatch({ type: "show_message", payload: "Update check failed" });
+  useIpcRendererCallback<{ error: string }>(Channels.UPDATE_CHECK_ERROR, null, (payload) => {
+    const message = payload?.error ? collapseWhitespace(payload.error) : "";
+    snackbarDispatch({
+      type: "show_message",
+      payload: message ? `Update check failed: ${message}` : "Update check failed",
+    });
   });
 
   const updateInProgress = updateState?.status === "downloading" || updateState?.status === "installing";

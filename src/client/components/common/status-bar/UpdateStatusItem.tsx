@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { Box, Button, Link, Typography } from "@mui/material";
+import { Box, Button, Link, Tooltip, Typography } from "@mui/material";
 import type { Theme } from "@mui/material/styles";
 import StatusBarItem, { StatusBarAlignments } from "./StatusBarItem";
 import useIpcRendererCallback from "../../../hooks/UseIpcRendererCallback";
 import { Channels } from "../../../constants/channels";
-import { STATUS_BAR_HEIGHT } from "../../../constants/status-bar";
+import { STATUS_BAR_HEIGHT, UPDATE_ERROR_MAX_WIDTH } from "../../../constants/status-bar";
+import { collapseWhitespace } from "../../../utils/formatUtils";
 import type { UpdateStateDto } from "../../../../backend/dtos/update";
 
 const startDownload = () => window.updateService.download();
@@ -52,13 +53,32 @@ const UpdateStatusItem = () => {
     case "installing":
       content = <Typography variant="body2">Updating…</Typography>;
       break;
-    case "error":
+    case "error": {
+      const message = state.error ? collapseWhitespace(state.error) : "";
       content = (
-        <Button size="small" color="error" sx={statusButtonSx} onClick={startDownload}>
-          Update failed — retry
-        </Button>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          {message ? (
+            <Tooltip title={message}>
+              <Typography
+                variant="body2"
+                sx={{
+                  maxWidth: (theme) => theme.spacing(UPDATE_ERROR_MAX_WIDTH),
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {message}
+              </Typography>
+            </Tooltip>
+          ) : null}
+          <Button size="small" color="error" sx={statusButtonSx} onClick={startDownload}>
+            Update failed — retry
+          </Button>
+        </Box>
       );
       break;
+    }
     case "updated":
       content = (
         <Typography variant="body2">

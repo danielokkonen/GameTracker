@@ -34,7 +34,7 @@ The status bar SHALL show a self-contained update-status segment in its right-ha
 #### Scenario: Update failed
 
 - **WHEN** the update flow reports a failure
-- **THEN** the segment indicates the failure and activating it retries the update flow
+- **THEN** the segment shows the failure together with the error's message and activating it retries the update flow
 
 ## MODIFIED Requirements
 
