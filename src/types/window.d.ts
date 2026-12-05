@@ -8,5 +8,6 @@ declare global {
     igdbService: IgdbService;
     settingsService: SettingsService;
     aiService: AiService;
+    updateService: UpdateService;
   }
 }

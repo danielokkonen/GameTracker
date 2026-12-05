@@ -58,4 +58,11 @@ export const Channels = {
   AI_MODEL_REVEAL: "ai-model-reveal",
   AI_MODEL_REVEAL_SUCCESS: "ai-model-reveal-success",
   AI_MODEL_REVEAL_ERROR: "ai-model-reveal-error",
+
+  UPDATE_CHECK: "update-check",
+  UPDATE_CHECK_SUCCESS: "update-check-success",
+  UPDATE_CHECK_ERROR: "update-check-error",
+  UPDATE_DOWNLOAD: "update-download",
+  UPDATE_INSTALL: "update-install",
+  UPDATE_STATE: "update-state",
 };

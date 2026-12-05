@@ -6,6 +6,7 @@ import SettingsService from "./backend/services/settings-service";
 import SteamService from "./backend/services/steam-service";
 import AiService from "./backend/services/ai-service";
 import SquirrelStartupService from "./backend/services/squirrel-startup-service";
+import UpdateService from "./backend/services/update-service";
 import { registerIpcHandlers } from "./backend/ipc";
 
 const squirrelStartupService = new SquirrelStartupService();
@@ -85,7 +86,12 @@ const createWindow = async () => {
     }
   });
 
+  mainWindow.webContents.on("did-finish-load", () => {
+    updateService.resendState();
+  });
+
   mainWindow.once("ready-to-show", () => {
+    void updateService.start();
     setTimeout(() => {
       mainWindow.show();
     }, 100);
@@ -119,6 +125,7 @@ const igdbService = new IgdbService();
 const settingService = new SettingsService();
 const steamService = new SteamService(settingService);
 const aiService = new AiService();
+const updateService = new UpdateService();
 
 registerIpcHandlers({
   gameService,
@@ -126,5 +133,6 @@ registerIpcHandlers({
   settingService,
   steamService,
   aiService,
+  updateService,
   applyThemeSource,
 });

@@ -68,3 +68,9 @@ export interface AiService {
   addCustomModel: (filePath?: string) => void;
   revealModelFile: (modelId: string) => void;
 }
+
+export interface UpdateService {
+  check: () => void;
+  download: () => void;
+  install: () => void;
+}
