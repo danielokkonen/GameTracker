@@ -4,7 +4,6 @@ import { registerSenderHandler } from "./ipc-handler";
 import type { ReleaseNotesResultDto } from "../dtos/update";
 
 export const registerUpdateIpcHandlers = ({ updateService }: IpcDependencies): void => {
-  // One-shot state query for late-mounting consumers (the broadcasts only reach live subscribers).
   ipcMain.handle("update-get-state", () => updateService.getCurrentState());
 
   ipcMain.handle("update-release-notes", async (_event, version: string): Promise<ReleaseNotesResultDto> => {

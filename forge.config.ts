@@ -35,7 +35,6 @@ function findModuleRoot(entryPath: string): string {
   }
 }
 
-// Every runtime module the packaged app needs lives outside the Vite bundle and must be seeded here.
 const runtimeModuleSpecs = ['node-llama-cpp', 'electron-updater'];
 
 function collectShippedModuleDirs(): string[] {
@@ -108,10 +107,6 @@ const iconIcoPath = path.resolve('assets/icon.ico');
 const desktopTemplatePath = path.resolve('assets/linux/desktop.ejs');
 const iconsDir = path.resolve('assets/icons');
 
-// electron-updater reads resources/app-update.yml unconditionally when it resolves the download cache
-// directory (getOrCreateDownloadHelper), even though the feed URL is configured programmatically — and
-// Forge's makers never generate it (that's an electron-builder step). Ship it from the same constants
-// the service uses so the packaged apps have one source of truth for the feed.
 const appUpdateYml = [
   'provider: github',
   `owner: ${UPDATE_FEED_OWNER}`,
@@ -133,9 +128,6 @@ const nsisOptions: NsisOptions = {
   installerIcon: iconIcoPath,
 };
 
-// electron-builder 26 treats a tagged CI build as an implicit publish trigger and uploads the
-// artifacts itself, which fails without GH_TOKEN. Our workflow publishes releases through the
-// softprops action instead, so the maker opts out with electron-builder's explicit `publish: "never"`.
 class MakerNsisNoImplicitPublish extends MakerNsisBase {
   getBuildOptions(options: ForgeMakerOptions): PackagerOptions & PublishOptions {
     return { ...super.getBuildOptions(options), publish: 'never' };

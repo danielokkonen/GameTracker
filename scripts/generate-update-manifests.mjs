@@ -1,7 +1,3 @@
-// Forge's makers emit no update manifests, so this generates electron-updater's
-// latest.yml / latest-linux.yml from a built installer. Usage:
-//   node scripts/generate-update-manifests.mjs <win32|linux> <installerPath> [outputDir]
-
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';

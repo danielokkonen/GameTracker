@@ -17,8 +17,6 @@ export interface UpdateStateDto {
   releaseNotesUrl?: string;
 }
 
-// The IPC handler converts service failures into the `error` field instead of rejecting: Electron
-// wraps thrown errors with "Error invoking remote method …", which would leak into user-facing text.
 export interface ReleaseNotesResultDto {
   notes?: string;
   error?: string;

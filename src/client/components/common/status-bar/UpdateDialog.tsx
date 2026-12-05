@@ -5,8 +5,6 @@ import ReactMarkdown from "react-markdown";
 import Spinner from "../Spinner";
 import type { ReleaseNotesResultDto, UpdateStateDto } from "../../../../backend/dtos/update";
 
-// External links need target="_blank": the will-navigate guard blocks in-app navigation, so the
-// main process's window-open handler is the only path to the system browser.
 const MarkdownLink = ({ href, children }: ComponentProps<"a"> & { node?: unknown }) => (
   <a href={href} target="_blank" rel="noopener noreferrer">
     {children}
@@ -76,8 +74,6 @@ const UpdateDialog = ({ open, state, onClose }: UpdateDialogProps) => {
   const version = state.version ?? null;
   const fetchKey = open && version ? version : null;
 
-  // Reset synchronously when the fetch target changes so the dialog never flashes the
-  // empty-state text before the loading state takes over.
   if (fetchKey !== loadedKey) {
     setLoadedKey(fetchKey);
     setNotesLoading(fetchKey !== null);
@@ -124,9 +120,6 @@ const UpdateDialog = ({ open, state, onClose }: UpdateDialogProps) => {
     }
   }, [open]);
 
-  // The Update click flips straight to a 0% progress display; real progress events take over
-  // from the state once electron-updater reports the first one. From the error state the same
-  // click retries the download, so the gap flag covers both entry points.
   const isDownloading =
     state.status === "downloading" || (downloadStarted && (state.status === "available" || state.status === "error"));
   const isReady = state.status === "ready";

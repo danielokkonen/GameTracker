@@ -9,8 +9,6 @@ import {
 } from "../constants/updater";
 
 const createUpdater = (): AppUpdater | null => {
-  // The class is chosen explicitly: electron-updater's auto-selection looks for a `package-type` file that
-  // electron-builder writes but Forge's makers do not.
   if (process.platform === "win32") {
     return new NsisUpdater(null);
   }
@@ -24,9 +22,6 @@ export default class UpdateService {
   private updater: AppUpdater | null = null;
   private state: UpdateStateDto = { status: "disabled" };
   private lastCheckWasManual = false;
-  // In-memory cache of successfully fetched release-notes bodies, keyed by version: reopening the
-  // dialog or re-checking the same version must not re-hit the (rate-limited) GitHub API. Failed
-  // fetches are never cached, so a retry after a rate-limit reset reaches the network again.
   private releaseNotesCache = new Map<string, string>();
 
   constructor() {
@@ -58,8 +53,6 @@ export default class UpdateService {
 
   getCurrentState = (): UpdateStateDto => this.state;
 
-  // Release notes are not part of electron-updater's UpdateInfo, so the update dialog fetches the
-  // published GitHub release body for the version on demand (cached per version on success).
   getReleaseNotes = async (version: string): Promise<string> => {
     const cached = this.releaseNotesCache.get(version);
     if (cached !== undefined) {
@@ -134,8 +127,6 @@ export default class UpdateService {
     this.updater.quitAndInstall();
   };
 
-  // Called after a window finishes loading so it always has the current state, even if transitions
-  // happened before the renderer subscribed.
   resendState = (): void => {
     this.broadcast(this.state);
   };
