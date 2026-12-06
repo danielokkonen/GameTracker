@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { Box, Button, Checkbox, Divider, FormControlLabel, Stack, Typography } from "@mui/material";
 import { useFormikContext } from "formik";
 import SettingsDto from "../../../backend/dtos/settings";
@@ -8,22 +8,23 @@ import { collapseWhitespace } from "../../utils/formatUtils";
 import { Channels } from "../../constants/channels";
 import useIpcRendererCallback from "../../hooks/UseIpcRendererCallback";
 import SnackbarContext from "../../context/SnackbarContext";
+import UpdateContext from "../../context/UpdateContext";
 
 const GeneralSettingsPanel = () => {
   const formik = useFormikContext<SettingsDto>();
   const disabled = !formik.dirty || formik.isSubmitting;
   const snackbarDispatch = useContext(SnackbarContext);
-
-  const [updateState, setUpdateState] = useState<UpdateStateDto | null>(null);
-  const fetchUpdateState = () => {
-    window.updateService.getState().then(setUpdateState).catch(() => undefined);
-  };
-  useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_STATE, fetchUpdateState, setUpdateState);
+  const { state: updateState, openUpdateDialog } = useContext(UpdateContext);
 
   useIpcRendererCallback<UpdateStateDto>(Channels.UPDATE_CHECK_SUCCESS, null, (state) => {
+    if (state.status === "available") {
+      openUpdateDialog();
+      return;
+    }
+
     snackbarDispatch({
       type: "show_message",
-      payload: state.status === "available" ? `Update ${state.version} available` : "You're up to date",
+      payload: "You're up to date",
     });
   });
 

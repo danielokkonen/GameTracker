@@ -3,6 +3,7 @@ import router from "./client/router";
 import SnackbarProvider from "./client/components/common/SnackbarProvider";
 import SettingsProvider from "./client/components/settings/SettingsProvider";
 import GamesProvider from "./client/components/games/GamesProvider";
+import UpdateProvider from "./client/components/common/UpdateProvider";
 
 import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
@@ -15,7 +16,9 @@ const App = () => {
       <SettingsProvider>
         <SnackbarProvider>
           <GamesProvider>
-            <RouterProvider router={router} />
+            <UpdateProvider>
+              <RouterProvider router={router} />
+            </UpdateProvider>
           </GamesProvider>
         </SnackbarProvider>
       </SettingsProvider>
