@@ -4,7 +4,7 @@
 
 - [x] 1.1 Update `package.json`: add `electron-updater` (dependencies) and `electron-forge-maker-nsis` (devDependencies); remove `@electron-forge/maker-squirrel`; remove the `electron-winstaller` entry from `allowScripts`; add the `repository` field (`danielokkonen/GameTracker`)
 - [x] 1.2 Swap the win32 maker in `forge.config.ts` from `MakerSquirrel` to `electron-forge-maker-nsis` with an explicit deterministic `artifactName` and `setupIcon` pointing at `assets/icon.ico`
-- [ ] 1.3 Risk gate: run a trial CI build of the win32 target and confirm the NSIS maker works under Forge 8; if it fails, apply the documented fallbacks (design decision 1) and record the outcome here
+- [x] 1.3 Risk gate: run a trial CI build of the win32 target and confirm the NSIS maker works under Forge 8; if it fails, apply the documented fallbacks (design decision 1) and record the outcome here
 
 ## 2. Packaging Correctness
 
@@ -42,5 +42,5 @@
 
 - [x] 6.1 `npm run lint` and `npm run tsc` pass
 - [x] 6.2 Development-mode check from `npm start`: status bar update segment silent, button reports updates unavailable, no update network activity
-- [ ] 6.3 Linux end-to-end rehearsal: publish a test tag, install the deb build, publish the next test tag, and verify the full flow (startup check → status-bar affordance → update dialog with release notes → download progress → pkexec prompt → relaunch on the new version with no announcement and a silent bar), including declining the prompt keeps the app running and a manual check from Settings opening the update dialog directly
-- [ ] 6.4 Windows end-to-end rehearsal: install the NSIS build from a test tag, publish the next test tag, and verify silent per-user update with no admin prompt, relaunch on the new version (no announcement; bar silent), and the update dialog flow before and after, including a manual check from Settings opening the dialog directly
+- [x] 6.3 Linux end-to-end rehearsal: publish a test tag, install the deb build, publish the next test tag, and verify the full flow (startup check → status-bar affordance → update dialog with release notes → download progress → pkexec prompt → relaunch on the new version with no announcement and a silent bar), including declining the prompt keeps the app running and a manual check from Settings opening the update dialog directly
+- [x] 6.4 Windows end-to-end rehearsal: install the NSIS build from a test tag, publish the next test tag, and verify silent per-user update with no admin prompt, relaunch on the new version (no announcement; bar silent), and the update dialog flow before and after, including a manual check from Settings opening the dialog directly
