@@ -1,5 +1,5 @@
 import { app } from "electron";
-import { mkdir } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import path from 'path';
 
 const { DatabaseSync } = require("node:sqlite");
@@ -28,11 +28,7 @@ export class Database {
     const dbFolder = Database.getDbFolder();
 
     if (app.isPackaged) {
-      mkdir(dbFolder, (err) => {
-        if (err?.code !== "EEXIST") {
-          console.error(err);
-        }
-      });
+      mkdirSync(dbFolder, { recursive: true });
 
       this.instance = new DatabaseSync(path.join(dbFolder, "GameTracker.db"));
     }
