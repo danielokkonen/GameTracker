@@ -23,6 +23,7 @@ export default class UpdateService {
   private state: UpdateStateDto = { status: "disabled" };
   private lastCheckWasManual = false;
   private releaseNotesCache = new Map<string, string>();
+  private notesInFlight = new Map<string, Promise<string>>();
 
   constructor() {
     if (!app.isPackaged) {
@@ -59,6 +60,19 @@ export default class UpdateService {
       return cached;
     }
 
+    const inFlight = this.notesInFlight.get(version);
+    if (inFlight !== undefined) {
+      return inFlight;
+    }
+
+    const request = this.fetchReleaseNotes(version).finally(() => {
+      this.notesInFlight.delete(version);
+    });
+    this.notesInFlight.set(version, request);
+    return request;
+  };
+
+  private fetchReleaseNotes = async (version: string): Promise<string> => {
     const url = `https://api.github.com/repos/${UPDATE_FEED_OWNER}/${UPDATE_FEED_REPO}/releases/tags/${encodeURIComponent(version)}`;
     let response: Response;
     try {
@@ -99,7 +113,13 @@ export default class UpdateService {
       this.lastCheckWasManual = false;
     }
 
-    return this.state;
+    const result = this.state;
+
+    if (result.version) {
+      await this.getReleaseNotes(result.version).catch(() => undefined);
+    }
+
+    return result;
   };
 
   download = async (): Promise<void> => {
@@ -134,7 +154,7 @@ export default class UpdateService {
 
   private registerUpdaterEvents = (): void => {
     this.updater?.on("checking-for-update", () => {
-      this.setState({ status: "checking" });
+      this.setState({ ...this.state, status: "checking" });
     });
 
     this.updater?.on("update-available", (info) => {
@@ -143,6 +163,9 @@ export default class UpdateService {
         version: info.version,
         releaseNotesUrl: this.buildReleaseNotesUrl(info.version),
       });
+      // Prefetch so the dialog opens with notes already cached; failures stay
+      // silent — the dialog's own fetch retries and reports them.
+      void this.getReleaseNotes(info.version).catch(() => undefined);
     });
 
     this.updater?.on("update-not-available", () => {

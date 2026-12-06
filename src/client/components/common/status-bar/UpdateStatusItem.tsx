@@ -23,7 +23,8 @@ const UpdateStatusItem = () => {
     state.status === "downloading" ||
     state.status === "ready" ||
     state.status === "installing" ||
-    state.status === "error";
+    state.status === "error" ||
+    (state.status === "checking" && state.version !== undefined);
 
   if (!showsUpdateAffordance) {
     return null;

@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Box, Button, Checkbox, Divider, FormControlLabel, Stack, Typography } from "@mui/material";
+import { Box, Button, Checkbox, CircularProgress, Divider, FormControlLabel, Stack, Typography } from "@mui/material";
 import { useFormikContext } from "formik";
 import SettingsDto from "../../../backend/dtos/settings";
 import type { UpdateStateDto } from "../../../backend/dtos/update";
@@ -37,6 +37,7 @@ const GeneralSettingsPanel = () => {
   });
 
   const updateInProgress = updateState?.status === "downloading" || updateState?.status === "installing";
+  const isChecking = updateState?.status === "checking";
 
   const checkDisabled =
     updateInProgress ||
@@ -75,8 +76,14 @@ const GeneralSettingsPanel = () => {
         <Divider />
         <Typography variant="h6">Updates</Typography>
         <Box>
-          <Button type="button" variant="outlined" onClick={checkForUpdates} disabled={checkDisabled}>
-            Check for updates
+          <Button
+            type="button"
+            variant="outlined"
+            onClick={checkForUpdates}
+            disabled={checkDisabled}
+            startIcon={isChecking ? <CircularProgress size={16} color="inherit" /> : undefined}
+          >
+            {isChecking ? "Checking…" : "Check for updates"}
           </Button>
         </Box>
       </Stack>
