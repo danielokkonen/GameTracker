@@ -72,11 +72,10 @@ const UpdateDialog = ({ open, state, onClose }: UpdateDialogProps) => {
   const [downloadStarted, setDownloadStarted] = useState(false);
 
   const version = state.version ?? null;
-  const fetchKey = open && version ? version : null;
 
-  if (fetchKey !== loadedKey) {
-    setLoadedKey(fetchKey);
-    setNotesLoading(fetchKey !== null);
+  if (version !== loadedKey) {
+    setLoadedKey(version);
+    setNotesLoading(version !== null);
     setNotes(null);
     setNotesError(null);
   }
@@ -98,6 +97,7 @@ const UpdateDialog = ({ open, state, onClose }: UpdateDialogProps) => {
         if (result.error) {
           setNotesError(result.error);
         } else {
+          setNotesError(null);
           setNotes(result.notes ?? "");
         }
         setNotesLoading(false);
@@ -126,7 +126,7 @@ const UpdateDialog = ({ open, state, onClose }: UpdateDialogProps) => {
   const canStartDownload = state.status === "available" || state.status === "error";
 
   return (
-    <Dialog open={open} onClose={onClose}>
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>{version ? `Update to ${version}` : "Update"}</DialogTitle>
       <DialogContent>
         {state.status === "error" && state.error && !downloadStarted && (
