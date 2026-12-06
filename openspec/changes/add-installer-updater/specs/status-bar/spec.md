@@ -4,7 +4,7 @@
 
 ### Requirement: The bar indicates update status
 
-The status bar SHALL show a self-contained update-status segment in its right-hand region, immediately to the left of the application version. The segment SHALL show a single update-available affordance in every state in which an update is still pending — available, downloading, ready, installing or failed — and SHALL render nothing when no update is pending (checking, idle, disabled, or after a successful update has been applied by restarting into the new version, which resets the state). Activating the affordance opens the update dialog. The bar SHALL NOT show download progress, failure details, or any post-restart indication; those belong to dialogs.
+The status bar SHALL show a self-contained update-status segment in its right-hand region, immediately to the left of the application version. The segment SHALL show a single update-available affordance in every state in which an update is still pending — available, downloading, ready, installing or failed — and while a check is in progress for an update that was already reported available; it SHALL render nothing when no update is pending (a check in progress with no update previously known, idle, disabled, or after a successful update has been applied by restarting into the new version, which resets the state). Activating the affordance opens the update dialog. The bar SHALL NOT show download progress, failure details, or any post-restart indication; those belong to dialogs.
 
 #### Scenario: Update available
 
@@ -31,9 +31,14 @@ The status bar SHALL show a self-contained update-status segment in its right-ha
 - **WHEN** the update flow reports a failure
 - **THEN** the segment keeps showing the update-available affordance — the update has not been applied — the failure is additionally presented through the failure dialog, and activating the affordance opens the update dialog with the failure's message and a retry action
 
+#### Scenario: Re-checking with a known update
+
+- **WHEN** a check is in progress and an update was already reported available
+- **THEN** the segment keeps showing the update-available affordance with the known version instead of disappearing until the check completes
+
 #### Scenario: No update pending
 
-- **WHEN** the check finds no update, or the app has restarted into an updated version
+- **WHEN** a check is in progress with no update previously known, the check finds no update, or the app has restarted into an updated version
 - **THEN** the segment renders nothing and the bar shows only the version
 
 #### Scenario: Failure details in a dialog
