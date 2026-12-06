@@ -10,7 +10,7 @@ Users must currently check for new versions manually and re-download installers 
 - Add `electron-updater` as a runtime dependency, fed by the project's public GitHub Releases. Builds stay unsigned; downloaded updates are verified against the release manifest checksum instead of a signature.
 - New `UpdateService` in the main process plus the full IPC chain. Packaged builds check for updates on startup; downloads begin only on user action.
 - New status-bar segment (right-hand region, beside the version) showing a single update-available affordance while an update flow is active; activating it opens an update dialog with the version's GitHub release notes, download progress and a restart action, alongside a retryable failure dialog. No post-restart announcement.
-- "Check for updates" button in the General settings tab, reporting its result via the existing snackbar mechanism.
+- "Check for updates" button in the General settings tab: when an update is found it opens the update dialog directly; up-to-date, failed and development-build results are reported via the existing snackbar mechanism.
 - CI generates `latest.yml` (Windows) and `latest-linux.yml` (Linux) update manifests and attaches them with the installers to the single GitHub Release per tag.
 - Extend the packager's module whitelist so `electron-updater`'s dependency closure ships inside the app (the current whitelist only ships the node-llama-cpp closure).
 - Remove `@electron-forge/maker-squirrel` and the `electron-winstaller` allowScripts entry.

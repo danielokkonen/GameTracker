@@ -14,7 +14,7 @@ The General settings tab SHALL provide a "Check for updates" action that consult
 #### Scenario: Update available
 
 - **WHEN** the user activates the action and a newer release exists
-- **THEN** the user is informed that an update is available, and the status bar shows the update indication without a download having started
+- **THEN** the update dialog opens showing that version's release notes, and the status bar shows the update indication without a download having started
 
 #### Scenario: Check fails
 

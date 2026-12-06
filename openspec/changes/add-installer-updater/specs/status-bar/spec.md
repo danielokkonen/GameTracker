@@ -57,7 +57,7 @@ The bar SHALL present its content as separately defined segments placed in a lef
 - **WHEN** a new segment is added to the right-hand region
 - **THEN** the existing segments and the bar itself are unchanged in appearance and behaviour
 
-#### Scenario: Update status appears beside the version
+#### Scenario: Right-hand region is reserved for application state
 
 - **WHEN** the bar is rendered
-- **THEN** the version appears in the right-hand region, and the update status appears immediately to its left in the same region without displacing the version
+- **THEN** the version appears in the right-hand region, the update status appears immediately to its left in the same region without displacing the version, and the left-hand region remains empty
