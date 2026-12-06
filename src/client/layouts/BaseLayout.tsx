@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import Navigation from "../components/common/Navigation";
 import StatusBar from "../components/common/status-bar/StatusBar";
 import AppVersionItem from "../components/common/status-bar/AppVersionItem";
+import UpdateStatusItem from "../components/common/status-bar/UpdateStatusItem";
 import { Outlet } from "react-router-dom";
 import {
   Box,
@@ -14,6 +15,7 @@ import {
 import useIpcRendererCallback from "../hooks/UseIpcRendererCallback";
 import { Channels } from "../constants/channels";
 import SettingsContext from "../context/SettingsContext";
+import UpdateProvider from "../components/common/UpdateProvider";
 import SettingsDto from "../../backend/dtos/settings";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -68,24 +70,27 @@ const BaseLayout = () => {
     <ThemeProvider theme={shouldUseDarkMode ? darkTheme : lightTheme}>
       <CssBaseline enableColorScheme />
       <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            flex: 1,
-            minWidth: 0,
-          }}
-        >
-          <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
-            <Navigation open={true} />
-            <Container maxWidth="xl">
-              <Outlet />
-            </Container>
+        <UpdateProvider>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
+              <Navigation open={true} />
+              <Container maxWidth="xl">
+                <Outlet />
+              </Container>
+            </Box>
+            <StatusBar>
+              <UpdateStatusItem />
+              <AppVersionItem />
+            </StatusBar>
           </Box>
-          <StatusBar>
-            <AppVersionItem />
-          </StatusBar>
-        </Box>
+        </UpdateProvider>
       </LocalizationProvider>
     </ThemeProvider>
   );
